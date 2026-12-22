@@ -1,10 +1,14 @@
 package com.set.app.ui.profile
 
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.PopupMenu
+import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.set.app.R
 import com.set.app.data.Profile
@@ -32,6 +36,11 @@ class ProfileFragment : BaseFragment() {
     private var selectedSex: String? = null
     private var loadedProfile = Profile()
 
+    /** Campos alterados pelo usuário e ainda não salvos; não são sobrescritos pela carga do banco. */
+    private val dirtyFields = mutableSetOf<Int>()
+    private var sexDirty = false
+    private var settingText = false
+
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentProfileBinding.inflate(inflater, container, false)
         return binding.root
@@ -44,10 +53,22 @@ class ProfileFragment : BaseFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.saveButton.setOnClickListener { saveProfile() }
-        binding.addWeight.setOnClickListener { addWeight() }
-        binding.clearData.setOnClickListener { confirmClear() }
-        renderSexChips()
+        val b = binding
+        b.saveButton.setOnClickListener { saveProfile() }
+        b.addWeight.setOnClickListener { addWeight() }
+        b.clearData.setOnClickListener { confirmClear() }
+
+        trackDirty(b.nameInput)
+        trackDirty(b.ageInput)
+        trackDirty(b.heightInput)
+        trackDirty(b.weightInput)
+
+        b.sexChips.bindChips(sexOptions, selectedSex ?: "Não informar") { label ->
+            selectedSex = if (label == "Não informar") null else label
+            sexDirty = true
+            updateSexChips()
+        }
+        updateSexChips()
     }
 
     override fun onResume() {
@@ -61,19 +82,42 @@ class ProfileFragment : BaseFragment() {
         }
     }
 
+    /** Marca o campo como editado pelo usuário (mudanças programáticas são ignoradas). */
+    private fun trackDirty(input: EditText) {
+        input.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                if (!settingText) dirtyFields.add(input.id)
+            }
+        })
+    }
+
+    /** Preenche o campo apenas se o usuário ainda não o editou. */
+    private fun EditText.setIfClean(value: String) {
+        if (id in dirtyFields) return
+        if (text?.toString() == value) return
+        settingText = true
+        try {
+            setText(value)
+        } finally {
+            settingText = false
+        }
+    }
+
     private fun render(profile: Profile, weights: List<WeightEntry>) {
         val b = _binding ?: return
         loadedProfile = profile
-        selectedSex = profile.sex
+        if (!sexDirty) selectedSex = profile.sex
 
-        b.nameInput.setText(profile.name.orEmpty())
-        b.ageInput.setText(profile.age?.toString().orEmpty())
-        b.heightInput.setText(profile.heightCm?.let { Fmt.weight(it) }.orEmpty())
-        b.weightInput.setText(profile.weightKg?.let { Fmt.weight(it) }.orEmpty())
+        b.nameInput.setIfClean(profile.name.orEmpty())
+        b.ageInput.setIfClean(profile.age?.toString().orEmpty())
+        b.heightInput.setIfClean(profile.heightCm?.let { Fmt.weight(it) }.orEmpty())
+        b.weightInput.setIfClean(profile.weightKg?.let { Fmt.weight(it) }.orEmpty())
         b.weightUpdatedLabel.text = profile.weightUpdatedAt
             ?.let { "Última atualização do peso: ${Fmt.date(it)}" }
             ?: "Peso ainda não registrado"
-        renderSexChips()
+        updateSexChips()
 
         // Gráfico e resumo (ordem cronológica)
         val ascending = weights.sortedBy { it.recordedAt }
@@ -101,7 +145,7 @@ class ProfileFragment : BaseFragment() {
             b.weightList.addView(item.root)
         }
         if (weights.size > 30) {
-            val more = android.widget.TextView(requireContext())
+            val more = TextView(requireContext())
             more.text = "+ ${weights.size - 30} registros anteriores"
             more.setTextColor(dim)
             more.textSize = 12f
@@ -110,11 +154,14 @@ class ProfileFragment : BaseFragment() {
         }
     }
 
-    private fun renderSexChips() {
+    /** Atualiza apenas o estado de seleção dos chips, sem recriar as views. */
+    private fun updateSexChips() {
         val b = _binding ?: return
-        b.sexChips.bindChips(sexOptions, selectedSex ?: "Não informar") { label ->
-            selectedSex = if (label == "Não informar") null else label
-            renderSexChips()
+        val selected = selectedSex ?: "Não informar"
+        for (i in 0 until b.sexChips.childCount) {
+            val child = b.sexChips.getChildAt(i)
+            val label = (child as? TextView)?.text?.toString()
+            child.isSelected = label == selected
         }
     }
 
@@ -165,13 +212,19 @@ class ProfileFragment : BaseFragment() {
 
         bg({
             repo.saveProfile(updated)
-            if (weightChanged && weight != null) {
+            if (weightChanged) {
                 upsertTodayWeight(weight, now)
             }
         }) {
             toast("Dados salvos")
+            clearDirty()
             load()
         }
+    }
+
+    private fun clearDirty() {
+        dirtyFields.clear()
+        sexDirty = false
     }
 
     /** Mantém um único registro de peso por dia. */
@@ -252,6 +305,7 @@ class ProfileFragment : BaseFragment() {
         ) {
             bg({ repo.clearAll() }) {
                 toast("Todos os dados foram apagados")
+                clearDirty()
                 load()
             }
         }

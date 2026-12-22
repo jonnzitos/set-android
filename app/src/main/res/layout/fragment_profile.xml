@@ -256,7 +256,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:lineSpacingExtra="2dp"
-                    android:text="Set 1.0 · funciona 100% offline, sem conta e sem servidores. Todos os dados ficam somente neste aparelho." />
+                    android:text="Set 1.0.1 · funciona 100% offline, sem conta e sem servidores. Todos os dados ficam somente neste aparelho." />
 
                 <TextView
                     style="@style/Text.Muted"
