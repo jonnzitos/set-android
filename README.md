@@ -4,6 +4,8 @@ Offline-first native Android app to track strength workouts, cardio, and body pr
 
 No account, no server, no ads, no user permissions — everything is stored locally on the device in a private SQLite database.
 
+**[⬇ Download the latest APK](https://github.com/jonnzitos/set-android/releases/latest)** · Requires Android 8.0 (API 26) or newer.
+
 ## Features
 
 - **Home** — weekly calories (strength + cardio), today's workout, weekly progress, total volume, sets, cardio minutes, and recent activity.
@@ -64,6 +66,9 @@ Requirements: JDK 17 and the Android SDK with platform 35. Point `sdk.dir` in `l
 # Build the debug APK
 .\gradlew.bat assembleDebug
 
+# Build the minified release APK (signed with keystore.properties when present)
+.\gradlew.bat assembleRelease
+
 # Run the JVM unit tests
 .\gradlew.bat testDebugUnitTest
 
@@ -77,21 +82,37 @@ The debug APK is written to:
 app\build\outputs\apk\debug\app-debug.apk
 ```
 
-## Install on a device
+## Installation
 
-1. Enable **Developer options → USB debugging** on your Android phone and connect it to your computer.
-2. Install with `adb`:
+### Option 1 — Download the APK (recommended)
+
+1. Go to the [**Releases**](https://github.com/jonnzitos/set-android/releases/latest) page and download the APK file (e.g. `Set-1.0.apk`) directly on your phone.
+2. Open the downloaded file. If Android blocks the install, allow your browser or file manager to install unknown apps (**Settings → Apps → Special access → Install unknown apps**).
+3. Tap **Install**, then open **Set**.
+
+The release APK is minified, optimized with R8 and signed with the project's release key.
+
+### Option 2 — Install with adb
+
+1. Enable **Developer options → USB debugging** on your phone and connect it to your computer.
+2. Install the downloaded or locally built APK:
 
 ```powershell
+adb install -r Set-1.0.apk
+# or, for a locally built debug APK:
 adb install -r app\build\outputs\apk\debug\app-debug.apk
 ```
 
-   Alternatively, copy `app-debug.apk` to the phone and open it to install (allowing installs from unknown sources for the file manager).
+### First launch
 
-3. Open **Set**. On first launch, tap **Carregar rotina de exemplo** in the Workouts tab or create your own workouts. Add your weight in the Profile tab so calorie estimates work.
+Open **Set**. Tap **Carregar rotina de exemplo** in the Workouts tab to load the sample routine (Push / Pull / Legs / Upper) or create your own workouts. Add your weight in the Profile tab so calorie estimates work.
 
 ## Data & privacy
 
 All data stays on the device inside the app's private database. Uninstalling the app removes everything; inside the app, **Perfil → Apagar todos os dados** clears workouts, history, cardio, weight entries, and profile.
 
 Calorie values are estimates calculated with physiological equations (ACSM/MET) and are not medical advice.
+
+## License
+
+Released under the [MIT License](LICENSE).
