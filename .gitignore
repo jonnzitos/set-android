@@ -1,0 +1,20 @@
+# Gradle / build output
+.gradle/
+.kotlin/
+build/
+app/build/
+*.iml
+*.hprof
+
+# Local machine configuration
+local.properties
+
+# IDE
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# OS
+.DS_Store
+Thumbs.db

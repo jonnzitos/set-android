@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/tab_home"
+        android:icon="@drawable/ic_home"
+        android:title="@string/tab_home" />
+    <item
+        android:id="@+id/tab_workouts"
+        android:icon="@drawable/ic_fitness"
+        android:title="@string/tab_workouts" />
+    <item
+        android:id="@+id/tab_cardio"
+        android:icon="@drawable/ic_cardio"
+        android:title="@string/tab_cardio" />
+    <item
+        android:id="@+id/tab_progress"
+        android:icon="@drawable/ic_chart"
+        android:title="@string/tab_progress" />
+    <item
+        android:id="@+id/tab_profile"
+        android:icon="@drawable/ic_person"
+        android:title="@string/tab_profile" />
+</menu>
