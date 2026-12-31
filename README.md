@@ -2,19 +2,20 @@
 
 Offline-first native Android app to track strength workouts, cardio, and body progress. Built with Kotlin, Views/XML, and SQLite, with ACSM/MET calorie estimates.
 
-No account, no server, no ads, no user permissions — everything is stored locally on the device in a private SQLite database.
+No account, no server, no ads, no tracking — everything is stored locally on the device in a private SQLite database. The only runtime permission is notifications (Android 13+), used for the ongoing-workout notification; the permission is optional and the session is preserved either way.
 
 **[⬇ Download the latest APK](https://github.com/jonnzitos/set-android/releases/latest)** · Requires Android 8.0 (API 26) or newer.
 
 ## Features
 
-- **Home** — weekly calories (strength + cardio), today's workout, weekly progress, total volume, sets, cardio minutes, and recent activity.
+- **Home** — weekly calories (strength + cardio, with an option to exclude strength calories), today's workout, an "ongoing workout" resume card, weekly progress, total volume, sets, cardio minutes, and recent activity.
 - **Workouts** — weekly routine from Monday to Sunday, create/edit/duplicate/delete workouts, inline-editable exercises (sets, reps, weight), drag-and-drop reordering, and an optional sample routine (Push / Pull / Legs / Upper).
-- **Workout session** — sets pre-filled from the routine targets, check off completed sets, adjust reps and weight, add extra sets, elapsed timer, last-session hints, and a live summary of volume and calories. Finishing a workout saves an **immutable snapshot** to history, so later changes to routines never rewrite the past.
+- **Workout session** — sets pre-filled from the most recent recorded session for each exercise (mirroring its sets, reps and weights; routine targets are used when there is no history), check off completed sets, adjust reps and weight, add extra sets, elapsed timer, and a live summary of volume and calories. Finishing a workout saves an **immutable snapshot** to history, so later changes to routines never rewrite the past.
+- **Active session in the background** — the ongoing workout is saved to the database on every change and kept alive by a foreground service with a persistent notification (chronometer + tap to return). Closing/minimizing the app never loses progress; reopening it returns straight to the active session. Leaving the session keeps it running; it only ends when completed or explicitly discarded.
 - **History** — session list, detail view with stats, sets grouped by exercise, comparison against the previous session, and session deletion.
 - **Cardio** — treadmill, running, walking, bike, elliptical, rowing, and other activities; weekly summary and an editable history.
 - **Progress** — load chart per exercise (custom Canvas charts, no chart library), personal records (max weight, estimated 1RM, best volume), body-weight evolution, 8-week strength volume, and 8-week cardio calories.
-- **Profile** — name, age, height, sex, body weight, weight history with chart, edit/delete weight entries, and a "delete all data" option.
+- **Profile** — name, age, height, sex, body weight, weight history with chart, edit/delete weight entries, a toggle to include or exclude strength-training calories from the Home total (cardio is unaffected), and a "delete all data" option that also clears any active session.
 
 ## Calorie estimates
 
@@ -38,6 +39,7 @@ Every value is an **estimate** (the UI states this clearly) and uses the most re
 - **Async:** Kotlin Coroutines
 - **Build:** AGP 8.7.3, Gradle 8.9, JDK 17, `minSdk 26`, `targetSdk` / `compileSdk 35`
 - **Dependencies:** AndroidX Core KTX, AppCompat, Material Components, RecyclerView, Lifecycle Runtime KTX, Coroutines Android — no Compose, Room, Hilt, or chart libraries.
+- **Background session:** foreground service (`ActiveSessionService`, type `specialUse`) with an ongoing notification; the draft lives in SQLite, so it also survives process death.
 
 ## Project structure
 
@@ -51,10 +53,10 @@ app/src/main/java/com/set/app/
     dashboard/ workouts/ session/ history/ cardio/ progress/ profile/
     BaseFragment.kt, Ui.kt, Dialogs.kt
 app/src/main/res/            Layouts, drawables, icons, theme and styles
-app/src/test/java/com/set/app/   JVM unit tests (CaloriesTest, DomainTest)
+app/src/test/java/com/set/app/   JVM unit tests (CaloriesTest, DomainTest, SessionPrefillTest)
 ```
 
-Database `set.db` (version 1): tables `profile`, `weight_log`, `workouts`, `exercises`, `sessions`, `session_sets`, `cardio`.
+Database `set.db` (version 2): tables `profile` (includes `include_strength_calories`), `weight_log`, `workouts`, `exercises`, `sessions`, `session_sets`, `cardio`, `active_session`, `active_session_sets`.
 
 The app UI is in Brazilian Portuguese (pt-BR).
 
@@ -86,7 +88,7 @@ app\build\outputs\apk\debug\app-debug.apk
 
 ### Option 1 — Download the APK (recommended)
 
-1. Go to the [**Releases**](https://github.com/jonnzitos/set-android/releases/latest) page and download the APK file (e.g. `Set-1.0.1.apk`) directly on your phone.
+1. Go to the [**Releases**](https://github.com/jonnzitos/set-android/releases/latest) page and download the APK file (e.g. `Set-1.0.2.apk`) directly on your phone.
 2. Open the downloaded file. If Android blocks the install, allow your browser or file manager to install unknown apps (**Settings → Apps → Special access → Install unknown apps**).
 3. Tap **Install**, then open **Set**.
 
@@ -98,7 +100,7 @@ The release APK is minified, optimized with R8 and signed with the project's rel
 2. Install the downloaded or locally built APK:
 
 ```powershell
-adb install -r Set-1.0.1.apk
+adb install -r Set-1.0.2.apk
 # or, for a locally built debug APK:
 adb install -r app\build\outputs\apk\debug\app-debug.apk
 ```

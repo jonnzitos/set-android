@@ -104,12 +104,29 @@
             android:layout_height="wrap_content"
             android:text="Nenhuma série marcada" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/finishButton"
-            style="@style/Set.Button"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Concluir treino" />
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/finishButton"
+                style="@style/Set.Button"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="2"
+                android:text="Concluir treino" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/discardButton"
+                style="@style/Set.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:text="Descartar" />
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>

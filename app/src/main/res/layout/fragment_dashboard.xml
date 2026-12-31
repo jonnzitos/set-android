@@ -39,6 +39,60 @@
             android:layout_marginTop="3dp" />
 
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/activeCard"
+            style="@style/Set.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Text.Label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Treino em andamento" />
+
+                    <TextView
+                        android:id="@+id/activeName"
+                        style="@style/Text.H1"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:ellipsize="end"
+                        android:maxLines="1" />
+
+                    <TextView
+                        android:id="@+id/activeStarted"
+                        style="@style/Text.Muted"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/activeResume"
+                    style="@style/Set.Button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:text="Retomar" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
             android:id="@+id/todayCard"
             style="@style/Set.Card"
             android:layout_width="match_parent"
@@ -132,6 +186,7 @@
                         android:text="0" />
 
                     <TextView
+                        android:id="@+id/kcalHint"
                         style="@style/Text.Muted"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"

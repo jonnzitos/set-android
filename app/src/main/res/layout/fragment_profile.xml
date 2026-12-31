@@ -200,6 +200,43 @@
                     style="@style/Text.Label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:text="Calorias" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/strengthCaloriesSwitch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Incluir calorias da musculação"
+                    android:textColor="@color/text"
+                    android:textSize="14sp" />
+
+                <TextView
+                    style="@style/Text.Muted"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:lineSpacingExtra="2dp"
+                    android:text="Soma as calorias estimadas dos treinos de força ao total exibido no Início. As calorias do cardio continuam sendo contabilizadas normalmente." />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Set.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    style="@style/Text.Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:text="Evolução do peso" />
 
                 <com.set.app.ui.common.LineChartView

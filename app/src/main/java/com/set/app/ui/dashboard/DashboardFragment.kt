@@ -8,11 +8,13 @@ import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.core.widget.ImageViewCompat
 import com.set.app.R
+import com.set.app.data.ActiveSession
 import com.set.app.data.CardioEntry
 import com.set.app.data.Session
 import com.set.app.data.Workout
 import com.set.app.databinding.FragmentDashboardBinding
 import com.set.app.databinding.ItemActivityBinding
+import com.set.app.domain.Calories
 import com.set.app.domain.Fmt
 import com.set.app.domain.Week
 import com.set.app.ui.BaseFragment
@@ -34,7 +36,9 @@ class DashboardFragment : BaseFragment() {
         val weekSessions: List<Session>,
         val weekCardio: List<CardioEntry>,
         val recentSessions: List<Session>,
-        val recentCardio: List<CardioEntry>
+        val recentCardio: List<CardioEntry>,
+        val activeSession: ActiveSession?,
+        val includeStrengthCalories: Boolean
     )
 
     private data class RecentRow(
@@ -80,6 +84,10 @@ class DashboardFragment : BaseFragment() {
         binding.quickWorkout.setOnClickListener {
             host.selectTab(R.id.tab_workouts)
         }
+
+        binding.activeResume.setOnClickListener {
+            if (!host.openActiveSession()) load()
+        }
     }
 
     override fun onResume() {
@@ -98,7 +106,9 @@ class DashboardFragment : BaseFragment() {
                 weekSessions = repo.sessionsBetween(range.first, range.last + 1),
                 weekCardio = repo.cardioBetween(range.first, range.last + 1),
                 recentSessions = repo.sessions(6),
-                recentCardio = repo.cardioEntries(6)
+                recentCardio = repo.cardioEntries(6),
+                activeSession = repo.activeSession(),
+                includeStrengthCalories = repo.profile().includeStrengthCalories
             )
         }) { render(it) }
     }
@@ -106,6 +116,13 @@ class DashboardFragment : BaseFragment() {
     private fun render(data: DashboardData) {
         val b = _binding ?: return
         todayWorkout = data.todayWorkout
+
+        val active = data.activeSession
+        b.activeCard.showIf(active != null)
+        if (active != null) {
+            b.activeName.text = active.workoutName
+            b.activeStarted.text = "Iniciado às ${Fmt.time(active.startedAt)}"
+        }
 
         val workout = data.todayWorkout
         if (workout != null) {
@@ -120,8 +137,17 @@ class DashboardFragment : BaseFragment() {
             b.todayOpen.showIf(false)
         }
 
-        val kcal = data.weekSessions.sumOf { it.calories } + data.weekCardio.sumOf { it.calories }
+        val kcal = Calories.totalExpenditure(
+            strengthKcal = data.weekSessions.sumOf { it.calories },
+            cardioKcal = data.weekCardio.sumOf { it.calories },
+            includeStrength = data.includeStrengthCalories
+        )
         b.kcalValue.text = Fmt.kcal(kcal)
+        b.kcalHint.text = if (data.includeStrengthCalories) {
+            "kcal na semana"
+        } else {
+            "kcal na semana · sem musculação"
+        }
 
         val planned = data.workouts.count { it.dayOfWeek != null }
         val done = data.weekSessions.size

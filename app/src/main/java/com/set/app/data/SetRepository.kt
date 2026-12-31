@@ -5,6 +5,8 @@ import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import com.set.app.domain.Calories
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 /**
  * Único ponto de acesso ao banco local. Métodos são síncronos de propósito:
@@ -14,6 +16,9 @@ class SetRepository private constructor(context: Context) {
 
     private val helper = SetDbHelper(context.applicationContext)
     private val db: SQLiteDatabase get() = helper.writableDatabase
+
+    /** Serializa as gravações automáticas do treino ativo fora da thread principal. */
+    private val activeWrites = Executors.newSingleThreadExecutor()
 
     // ---------------------------------------------------------------- perfil
 
@@ -26,7 +31,8 @@ class SetRepository private constructor(context: Context) {
                     sex = c.str("sex"),
                     heightCm = c.dblOrNull("height_cm"),
                     weightKg = c.dblOrNull("weight_kg"),
-                    weightUpdatedAt = c.longOrNull("weight_updated_at")
+                    weightUpdatedAt = c.longOrNull("weight_updated_at"),
+                    includeStrengthCalories = c.intOrNull("include_strength_calories")?.let { it != 0 } ?: true
                 )
             }
         }
@@ -42,8 +48,22 @@ class SetRepository private constructor(context: Context) {
             put("height_cm", profile.heightCm)
             put("weight_kg", profile.weightKg)
             put("weight_updated_at", profile.weightUpdatedAt)
+            put("include_strength_calories", if (profile.includeStrengthCalories) 1 else 0)
         }
         db.insertWithOnConflict("profile", null, values, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    /** Atualiza somente a preferência de calorias da musculação, sem tocar nos demais campos. */
+    fun setIncludeStrengthCalories(enabled: Boolean) {
+        val flag = if (enabled) 1 else 0
+        val values = ContentValues().apply { put("include_strength_calories", flag) }
+        if (db.update("profile", values, "id = 1", null) == 0) {
+            val insert = ContentValues().apply {
+                put("id", 1)
+                put("include_strength_calories", flag)
+            }
+            db.insertWithOnConflict("profile", null, insert, SQLiteDatabase.CONFLICT_REPLACE)
+        }
     }
 
     fun weightLog(limit: Int = 200): List<WeightEntry> {
@@ -312,6 +332,31 @@ class SetRepository private constructor(context: Context) {
         return null
     }
 
+    /**
+     * Séries da sessão concluída mais recente que contém o exercício informado,
+     * independentemente do treino em que foi registrado. Ordenadas por série.
+     */
+    fun lastSetsForExercise(exerciseName: String, before: Long): List<SessionSet> {
+        val list = ArrayList<SessionSet>()
+        db.rawQuery(
+            """
+            SELECT ss.* FROM session_sets ss
+            WHERE ss.session_id = (
+                SELECT s.id FROM sessions s
+                INNER JOIN session_sets ss2 ON ss2.session_id = s.id
+                WHERE ss2.exercise_name = ? COLLATE NOCASE AND s.finished_at < ?
+                ORDER BY s.finished_at DESC, s.id DESC
+                LIMIT 1
+            )
+            ORDER BY ss.set_index ASC, ss.id ASC
+            """.trimIndent(),
+            arrayOf(exerciseName, before.toString())
+        ).use { c ->
+            while (c.moveToNext()) list.add(c.toSessionSet())
+        }
+        return list
+    }
+
     /** Histórico completo de um exercício, série por série, em ordem cronológica. */
     fun exercisePoints(exerciseName: String): List<SetPoint> {
         val list = ArrayList<SetPoint>()
@@ -399,6 +444,97 @@ class SetRepository private constructor(context: Context) {
         db.delete("cardio", "id = ?", arrayOf(id.toString()))
     }
 
+    // ---------------------------------------------------------- treino ativo
+
+    fun activeSession(): ActiveSession? {
+        val header = db.rawQuery("SELECT * FROM active_session WHERE id = 1", null).use { c ->
+            if (!c.moveToFirst()) return null
+            ActiveSession(
+                workoutId = c.getLong(c.getColumnIndexOrThrow("workout_id")),
+                workoutName = c.getString(c.getColumnIndexOrThrow("workout_name")),
+                startedAt = c.getLong(c.getColumnIndexOrThrow("started_at")),
+                bodyWeightKg = c.getDouble(c.getColumnIndexOrThrow("body_weight")),
+                exercises = emptyList()
+            )
+        }
+        val grouped = LinkedHashMap<Pair<Int, String>, MutableList<ActiveSet>>()
+        db.rawQuery(
+            "SELECT * FROM active_session_sets ORDER BY exercise_position ASC, set_index ASC, id ASC",
+            null
+        ).use { c ->
+            while (c.moveToNext()) {
+                val name = c.getString(c.getColumnIndexOrThrow("exercise_name"))
+                val position = c.getInt(c.getColumnIndexOrThrow("exercise_position"))
+                val set = ActiveSet(
+                    reps = c.getInt(c.getColumnIndexOrThrow("reps")),
+                    weight = c.getDouble(c.getColumnIndexOrThrow("weight")),
+                    done = c.getInt(c.getColumnIndexOrThrow("done")) != 0
+                )
+                grouped.getOrPut(position to name) { ArrayList() }.add(set)
+            }
+        }
+        val exercises = grouped.map { (key, sets) -> ActiveExercise(key.second, key.first, sets) }
+        return header.copy(exercises = exercises)
+    }
+
+    /** Grava o rascunho do treino ativo (substitui o anterior). */
+    fun saveActiveSession(session: ActiveSession) {
+        tx {
+            db.delete("active_session_sets", null, null)
+            db.delete("active_session", null, null)
+            val values = ContentValues().apply {
+                put("id", 1)
+                put("workout_id", session.workoutId)
+                put("workout_name", session.workoutName)
+                put("started_at", session.startedAt)
+                put("body_weight", session.bodyWeightKg)
+                put("updated_at", System.currentTimeMillis())
+            }
+            db.insert("active_session", null, values)
+            session.exercises.forEach { exercise ->
+                exercise.sets.forEachIndexed { index, set ->
+                    val setValues = ContentValues().apply {
+                        put("exercise_name", exercise.name)
+                        put("exercise_position", exercise.position)
+                        put("set_index", index + 1)
+                        put("reps", set.reps)
+                        put("weight", set.weight)
+                        put("done", if (set.done) 1 else 0)
+                    }
+                    db.insert("active_session_sets", null, setValues)
+                }
+            }
+        }
+    }
+
+    fun saveActiveSessionAsync(session: ActiveSession) {
+        activeWrites.execute {
+            runCatching { saveActiveSession(session) }.onFailure { it.printStackTrace() }
+        }
+    }
+
+    fun clearActiveSession() {
+        tx {
+            db.delete("active_session_sets", null, null)
+            db.delete("active_session", null, null)
+        }
+    }
+
+    /** Limpa depois de todas as gravações pendentes do treino ativo. */
+    fun clearActiveSessionAsync() {
+        activeWrites.execute {
+            runCatching { clearActiveSession() }.onFailure { it.printStackTrace() }
+        }
+    }
+
+    /** Limpa de forma ordenada e espera concluir (para usar fora da thread principal). */
+    fun clearActiveSessionAndWait() {
+        val future = activeWrites.submit {
+            runCatching { clearActiveSession() }.onFailure { it.printStackTrace() }
+        }
+        runCatching { future.get(5, TimeUnit.SECONDS) }
+    }
+
     // ------------------------------------------------------------ utilidades
 
     fun hasData(): Boolean {
@@ -417,6 +553,8 @@ class SetRepository private constructor(context: Context) {
             db.delete("cardio", null, null)
             db.delete("weight_log", null, null)
             db.delete("profile", null, null)
+            db.delete("active_session_sets", null, null)
+            db.delete("active_session", null, null)
         }
     }
 

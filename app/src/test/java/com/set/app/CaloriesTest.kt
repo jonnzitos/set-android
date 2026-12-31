@@ -83,4 +83,13 @@ class CaloriesTest {
         assertEquals(0.0, Calories.strength(60.0, 0, 80.0), 0.0001)
         assertEquals(0.0, Calories.strength(60.0, 10, 0.0), 0.0001)
     }
+
+    @Test
+    fun `total de gasto inclui musculacao apenas quando habilitado`() {
+        assertEquals(300.0, Calories.totalExpenditure(120.0, 180.0, includeStrength = true), 0.0001)
+        assertEquals(180.0, Calories.totalExpenditure(120.0, 180.0, includeStrength = false), 0.0001)
+        // cardio continua independente da preferencia
+        assertEquals(180.0, Calories.totalExpenditure(0.0, 180.0, includeStrength = false), 0.0001)
+        assertEquals(180.0, Calories.totalExpenditure(0.0, 180.0, includeStrength = true), 0.0001)
+    }
 }

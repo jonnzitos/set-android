@@ -101,6 +101,13 @@ object Calories {
     fun met(mets: Double, weightKg: Double, minutes: Double): Double =
         mets * 3.5 * weightKg / 200.0 * minutes
 
+    /**
+     * Total de gasto exibido no Início: cardio sempre entra; musculação só quando
+     * a preferência do usuário estiver habilitada.
+     */
+    fun totalExpenditure(strengthKcal: Double, cardioKcal: Double, includeStrength: Boolean): Double =
+        (if (includeStrength) strengthKcal else 0.0) + cardioKcal
+
     private fun acsm(a: Double, b: Double, speedKmh: Double, grade: Double, weightKg: Double, minutes: Double): Double {
         val s = speedKmh * 1000.0 / 60.0
         val vo2 = a * s + b * s * grade + 3.5

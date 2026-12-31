@@ -1,6 +1,7 @@
 package com.set.app
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.Rect
 import android.os.Bundle
 import android.view.View
@@ -14,11 +15,13 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnNextLayout
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
+import com.set.app.data.SetRepository
 import com.set.app.databinding.ActivityMainBinding
 import com.set.app.ui.cardio.CardioFragment
 import com.set.app.ui.dashboard.DashboardFragment
 import com.set.app.ui.profile.ProfileFragment
 import com.set.app.ui.progress.ProgressFragment
+import com.set.app.ui.session.SessionFragment
 import com.set.app.ui.workouts.WorkoutsFragment
 import java.lang.ref.WeakReference
 
@@ -43,7 +46,9 @@ class MainActivity : AppCompatActivity() {
         currentTab = savedInstanceState?.getInt(KEY_TAB, R.id.tab_home) ?: R.id.tab_home
 
         binding.bottomNav.setOnItemSelectedListener { item ->
-            if (currentTab == item.itemId && supportFragmentManager.backStackEntryCount == 0) {
+            if (currentTab == item.itemId && supportFragmentManager.backStackEntryCount == 0 &&
+                supportFragmentManager.findFragmentById(R.id.container) != null
+            ) {
                 return@setOnItemSelectedListener true
             }
             openTab(item.itemId)
@@ -60,11 +65,57 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        val openRequested = consumeOpenSessionExtra(intent)
         if (savedInstanceState == null) {
-            binding.bottomNav.selectedItemId = R.id.tab_home
+            // Abre a aba Início explicitamente: não depende do listener do BottomNavigation.
+            openTab(R.id.tab_home)
+            if (openRequested || SetRepository.get(this).activeSession() != null) {
+                openActiveSession()
+            }
         } else {
-            syncChrome()
+            if (supportFragmentManager.findFragmentById(R.id.container) == null) {
+                openTab(currentTab)
+            } else {
+                syncChrome()
+            }
+            if (openRequested) openActiveSession()
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        // Voltar pelo ícone do launcher (ou pela notificação) com treino ativo abre a sessão.
+        if (consumeOpenSessionExtra(intent) || isLauncherIntent(intent)) {
+            openActiveSession()
+        }
+    }
+
+    private fun isLauncherIntent(intent: Intent?): Boolean =
+        intent?.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_LAUNCHER)
+
+    /** Lê (e limpa) o extra que a notificação do treino ativo envia. */
+    private fun consumeOpenSessionExtra(intent: Intent?): Boolean {
+        if (intent?.getBooleanExtra(EXTRA_OPEN_ACTIVE_SESSION, false) != true) return false
+        intent.removeExtra(EXTRA_OPEN_ACTIVE_SESSION)
+        return true
+    }
+
+    /** Abre o treino persistido, se existir. Retorna false quando não há treino ativo. */
+    fun openActiveSession(): Boolean {
+        val active = SetRepository.get(this).activeSession() ?: return false
+        val fm = supportFragmentManager
+        val existing = fm.findFragmentByTag(SessionFragment.TAG)
+        if (existing != null) {
+            if (fm.backStackEntryCount > 0) {
+                fm.popBackStack(SessionFragment.TAG, 0)
+                fm.executePendingTransactions()
+                syncChrome()
+            }
+            return true
+        }
+        push(SessionFragment.newInstance(active.workoutId))
+        return true
     }
 
     /**
@@ -197,9 +248,10 @@ class MainActivity : AppCompatActivity() {
     /** Abre uma tela de detalhe mantendo o botão voltar. */
     fun push(fragment: Fragment) {
         hideIme()
+        val tag = if (fragment is SessionFragment) SessionFragment.TAG else null
         supportFragmentManager.beginTransaction()
-            .replace(R.id.container, fragment)
-            .addToBackStack("detail")
+            .replace(R.id.container, fragment, tag)
+            .addToBackStack(tag ?: "detail")
             .commit()
         supportFragmentManager.executePendingTransactions()
         syncChrome()
@@ -230,6 +282,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
+        const val EXTRA_OPEN_ACTIVE_SESSION = "open_active_session"
         private const val KEY_TAB = "tab"
         private const val FOCUS_RESTORE_DELAY_MS = 120L
         private const val FOCUS_RECOVERY_RETRY_MS = 300L

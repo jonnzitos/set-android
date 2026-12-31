@@ -6,7 +6,9 @@ data class Profile(
     val sex: String? = null,
     val heightCm: Double? = null,
     val weightKg: Double? = null,
-    val weightUpdatedAt: Long? = null
+    val weightUpdatedAt: Long? = null,
+    /** Se as calorias estimadas da musculação entram no total exibido no Início. */
+    val includeStrengthCalories: Boolean = true
 ) {
     val hasBodyData: Boolean get() = weightKg != null && weightKg > 0
 }
@@ -94,4 +96,26 @@ data class SetPoint(
     val workoutName: String,
     val reps: Int,
     val weight: Double
+)
+
+/** Série de um treino em andamento (persistida até concluir ou descartar). */
+data class ActiveSet(
+    val reps: Int,
+    val weight: Double,
+    val done: Boolean
+)
+
+data class ActiveExercise(
+    val name: String,
+    val position: Int,
+    val sets: List<ActiveSet>
+)
+
+/** Rascunho persistido do treino ativo, restaurado ao reabrir o app. */
+data class ActiveSession(
+    val workoutId: Long,
+    val workoutName: String,
+    val startedAt: Long,
+    val bodyWeightKg: Double,
+    val exercises: List<ActiveExercise>
 )

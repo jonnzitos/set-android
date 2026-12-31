@@ -10,8 +10,11 @@ import android.widget.EditText
 import android.widget.PopupMenu
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
+import com.set.app.ActiveSessionService
 import com.set.app.R
 import com.set.app.data.Profile
+import com.set.app.data.SetRepository
 import com.set.app.data.WeightEntry
 import com.set.app.databinding.FragmentProfileBinding
 import com.set.app.databinding.ItemWeightBinding
@@ -25,6 +28,9 @@ import com.set.app.ui.doubleOrNull
 import com.set.app.ui.hideKeyboard
 import com.set.app.ui.intOrNull
 import com.set.app.ui.textValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.abs
 
 class ProfileFragment : BaseFragment() {
@@ -40,6 +46,8 @@ class ProfileFragment : BaseFragment() {
     private val dirtyFields = mutableSetOf<Int>()
     private var sexDirty = false
     private var settingText = false
+    private var settingCaloriesSwitch = false
+    private var caloriesTouched = false
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentProfileBinding.inflate(inflater, container, false)
@@ -69,6 +77,13 @@ class ProfileFragment : BaseFragment() {
             updateSexChips()
         }
         updateSexChips()
+
+        b.strengthCaloriesSwitch.setOnCheckedChangeListener { _, checked ->
+            if (!settingCaloriesSwitch) {
+                caloriesTouched = true
+                updateIncludeStrengthCalories(checked)
+            }
+        }
     }
 
     override fun onResume() {
@@ -118,6 +133,7 @@ class ProfileFragment : BaseFragment() {
             ?.let { "Última atualização do peso: ${Fmt.date(it)}" }
             ?: "Peso ainda não registrado"
         updateSexChips()
+        if (!caloriesTouched) setCaloriesSwitch(profile.includeStrengthCalories)
 
         // Gráfico e resumo (ordem cronológica)
         val ascending = weights.sortedBy { it.recordedAt }
@@ -151,6 +167,32 @@ class ProfileFragment : BaseFragment() {
             more.textSize = 12f
             more.setPadding(0, dp(6), 0, 0)
             b.weightList.addView(more)
+        }
+    }
+
+    private fun setCaloriesSwitch(checked: Boolean) {
+        settingCaloriesSwitch = true
+        binding.strengthCaloriesSwitch.isChecked = checked
+        settingCaloriesSwitch = false
+    }
+
+    /** Salva a preferência de calorias da musculação imediatamente, sem tocar no resto do perfil. */
+    private fun updateIncludeStrengthCalories(enabled: Boolean) {
+        // Escopo da Activity: a gravação não pode ser cancelada ao trocar de aba.
+        val appContext = requireContext().applicationContext
+        requireActivity().lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching { SetRepository.get(appContext).setIncludeStrengthCalories(enabled) }
+            }
+            result.onSuccess {
+                loadedProfile = loadedProfile.copy(includeStrengthCalories = enabled)
+            }.onFailure {
+                it.printStackTrace()
+                if (_binding != null) {
+                    toast("Erro ao salvar a preferência")
+                    setCaloriesSwitch(loadedProfile.includeStrengthCalories)
+                }
+            }
         }
     }
 
@@ -207,7 +249,8 @@ class ProfileFragment : BaseFragment() {
             sex = selectedSex,
             heightCm = height,
             weightKg = weight ?: previous.weightKg,
-            weightUpdatedAt = updatedAt
+            weightUpdatedAt = updatedAt,
+            includeStrengthCalories = b.strengthCaloriesSwitch.isChecked
         )
 
         bg({
@@ -225,6 +268,7 @@ class ProfileFragment : BaseFragment() {
     private fun clearDirty() {
         dirtyFields.clear()
         sexDirty = false
+        caloriesTouched = false
     }
 
     /** Mantém um único registro de peso por dia. */
@@ -304,6 +348,7 @@ class ProfileFragment : BaseFragment() {
             "Apagar tudo"
         ) {
             bg({ repo.clearAll() }) {
+                ActiveSessionService.stop(requireContext())
                 toast("Todos os dados foram apagados")
                 clearDirty()
                 load()

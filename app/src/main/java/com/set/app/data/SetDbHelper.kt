@@ -20,7 +20,8 @@ class SetDbHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, D
                 sex TEXT,
                 height_cm REAL,
                 weight_kg REAL,
-                weight_updated_at INTEGER
+                weight_updated_at INTEGER,
+                include_strength_calories INTEGER NOT NULL DEFAULT 1
             )
             """.trimIndent()
         )
@@ -111,14 +112,48 @@ class SetDbHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, D
         db.execSQL("CREATE INDEX idx_sessions_finished ON sessions(finished_at)")
         db.execSQL("CREATE INDEX idx_cardio_date ON cardio(performed_at)")
         db.execSQL("CREATE INDEX idx_weight_date ON weight_log(recorded_at)")
+        createActiveSessionTables(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // Versão 1 do esquema. Migrações futuras entram aqui.
+        if (oldVersion < 2) {
+            db.execSQL("ALTER TABLE profile ADD COLUMN include_strength_calories INTEGER NOT NULL DEFAULT 1")
+            createActiveSessionTables(db)
+        }
+    }
+
+    /** Tabelas do treino ativo persistido (mantido até concluir ou descartar). */
+    private fun createActiveSessionTables(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS active_session (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                workout_id INTEGER NOT NULL,
+                workout_name TEXT NOT NULL,
+                started_at INTEGER NOT NULL,
+                body_weight REAL NOT NULL DEFAULT 0,
+                updated_at INTEGER NOT NULL DEFAULT 0
+            )
+            """.trimIndent()
+        )
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS active_session_sets (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                exercise_name TEXT NOT NULL,
+                exercise_position INTEGER NOT NULL DEFAULT 0,
+                set_index INTEGER NOT NULL,
+                reps INTEGER NOT NULL,
+                weight REAL NOT NULL,
+                done INTEGER NOT NULL DEFAULT 0
+            )
+            """.trimIndent()
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_active_sets_pos ON active_session_sets(exercise_position)")
     }
 
     companion object {
         const val DB_NAME = "set.db"
-        const val DB_VERSION = 1
+        const val DB_VERSION = 2
     }
 }
