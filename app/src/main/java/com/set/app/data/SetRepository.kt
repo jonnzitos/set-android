@@ -348,9 +348,10 @@ class SetRepository private constructor(context: Context) {
                 ORDER BY s.finished_at DESC, s.id DESC
                 LIMIT 1
             )
+            AND ss.exercise_name = ? COLLATE NOCASE
             ORDER BY ss.set_index ASC, ss.id ASC
             """.trimIndent(),
-            arrayOf(exerciseName, before.toString())
+            arrayOf(exerciseName, before.toString(), exerciseName)
         ).use { c ->
             while (c.moveToNext()) list.add(c.toSessionSet())
         }

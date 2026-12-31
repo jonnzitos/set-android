@@ -88,7 +88,7 @@ app\build\outputs\apk\debug\app-debug.apk
 
 ### Option 1 — Download the APK (recommended)
 
-1. Go to the [**Releases**](https://github.com/jonnzitos/set-android/releases/latest) page and download the APK file (e.g. `Set-1.0.2.apk`) directly on your phone.
+1. Go to the [**Releases**](https://github.com/jonnzitos/set-android/releases/latest) page and download the APK file (e.g. `Set-1.0.3.apk`) directly on your phone.
 2. Open the downloaded file. If Android blocks the install, allow your browser or file manager to install unknown apps (**Settings → Apps → Special access → Install unknown apps**).
 3. Tap **Install**, then open **Set**.
 
@@ -100,7 +100,7 @@ The release APK is minified, optimized with R8 and signed with the project's rel
 2. Install the downloaded or locally built APK:
 
 ```powershell
-adb install -r Set-1.0.2.apk
+adb install -r Set-1.0.3.apk
 # or, for a locally built debug APK:
 adb install -r app\build\outputs\apk\debug\app-debug.apk
 ```
