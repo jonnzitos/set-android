@@ -14,16 +14,16 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- Cabeçalho: banner full-bleed com degradê que se funde ao fundo. -->
+        <!-- Cabeçalho: banner full-bleed com degradê que se funde ao fundo e avatar sobreposto à borda inferior. -->
         <FrameLayout
             android:id="@+id/header"
             android:layout_width="match_parent"
-            android:layout_height="236dp">
+            android:layout_height="228dp">
 
             <ImageView
                 android:id="@+id/bannerImage"
                 android:layout_width="match_parent"
-                android:layout_height="236dp"
+                android:layout_height="160dp"
                 android:background="@drawable/bg_banner_default"
                 android:contentDescription="Banner do perfil"
                 android:scaleType="centerCrop" />
@@ -31,7 +31,7 @@
             <View
                 android:id="@+id/bannerScrim"
                 android:layout_width="match_parent"
-                android:layout_height="236dp"
+                android:layout_height="160dp"
                 android:background="@drawable/bg_banner_scrim" />
 
             <LinearLayout
@@ -72,6 +72,31 @@
                     android:src="@drawable/ic_image"
                     app:tint="@color/white" />
             </LinearLayout>
+
+            <!-- Foto de perfil: círculo sobre a borda inferior do banner, alinhado ao texto. -->
+            <FrameLayout
+                android:id="@+id/avatarContainer"
+                android:layout_width="104dp"
+                android:layout_height="104dp"
+                android:layout_gravity="top|start"
+                android:layout_marginStart="18dp"
+                android:layout_marginTop="124dp"
+                android:clickable="true"
+                android:contentDescription="Alterar foto de perfil"
+                android:focusable="true">
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/avatarImage"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_avatar_ring"
+                    android:foreground="@drawable/bg_avatar_stroke"
+                    android:padding="30dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_person"
+                    app:shapeAppearanceOverlay="@style/CircleImage"
+                    app:tint="@color/textDim" />
+            </FrameLayout>
         </FrameLayout>
 
         <LinearLayout
@@ -82,34 +107,12 @@
             android:paddingEnd="18dp"
             android:paddingBottom="36dp">
 
-            <!-- Foto de perfil: círculo maior, à esquerda e acima do nome; a imagem aparece inteira. -->
-            <FrameLayout
-                android:id="@+id/avatarContainer"
-                android:layout_width="168dp"
-                android:layout_height="168dp"
-                android:layout_marginTop="14dp"
-                android:clickable="true"
-                android:contentDescription="Alterar foto de perfil"
-                android:focusable="true">
-
-                <com.google.android.material.imageview.ShapeableImageView
-                    android:id="@+id/avatarImage"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@drawable/bg_avatar_ring"
-                    android:padding="52dp"
-                    android:scaleType="centerInside"
-                    android:src="@drawable/ic_person"
-                    app:shapeAppearanceOverlay="@style/CircleImage"
-                    app:tint="@color/textDim" />
-            </FrameLayout>
-
             <TextView
                 android:id="@+id/profileName"
                 style="@style/Text.Title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="12dp"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="Seu perfil" />

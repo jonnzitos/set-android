@@ -251,16 +251,15 @@ class ProfileFragment : BaseFragment() {
         val bitmap = loadedAvatar
         if (bitmap != null) {
             b.avatarImage.setImageBitmap(bitmap)
-            // Círculo de 168dp: margem de 27dp (~16% do diâmetro) deixa a imagem inteira
-            // inscrita no círculo (quadrado central de 114dp, cuja diagonal cabe no círculo).
-            val inset = dp(27)
-            b.avatarImage.setPadding(inset, inset, inset, inset)
+            // Como no perfil do X: a foto preenche o círculo todo (corte centralizado);
+            // o anel de vidro fica por cima pelo foreground (@drawable/bg_avatar_stroke).
+            b.avatarImage.setPadding(0, 0, 0, 0)
             b.avatarImage.imageTintList = null
-            b.avatarImage.scaleType = ImageView.ScaleType.FIT_CENTER
+            b.avatarImage.scaleType = ImageView.ScaleType.CENTER_CROP
         } else {
             b.avatarImage.setImageResource(R.drawable.ic_person)
             b.avatarImage.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.textDim))
-            val pad = dp(52)
+            val pad = dp(30)
             b.avatarImage.setPadding(pad, pad, pad, pad)
             b.avatarImage.scaleType = ImageView.ScaleType.CENTER_INSIDE
         }

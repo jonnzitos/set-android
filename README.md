@@ -15,7 +15,7 @@ No account, no server, no ads, no tracking — everything is stored locally on t
 - **History** — session list, detail view with stats, sets grouped by exercise, comparison against the previous session, and session deletion.
 - **Cardio** — treadmill, running, walking, bike, elliptical, rowing, and other activities; weekly summary and an editable history.
 - **Progress** — opened from the Home screen: load chart per exercise (custom Canvas charts, no chart library), personal records (max weight, estimated 1RM, best volume), body-weight evolution, 8-week strength volume, and 8-week cardio calories.
-- **Profile** — custom banner (pick an image or use the built-in graphite gradient that fades into the background) and a large circular avatar aligned to the left above the name (the whole image is shown without cropping, inside a glass ring), name/age/height/sex plus a summary row (workouts, total volume, cardio minutes, current weight and change), a week streak badge, body-weight evolution with period filters (30 days / 3 months / 6 months / 1 year / all) and edit/delete weight entries, 8-week volume chart, personal records (max weight, estimated 1RM, gain since the first record), a "Dados pessoais" dialog opened from the pencil icon to edit name/age/height/sex/weight, and a toggle to include or exclude strength-training calories from the Home total (cardio is unaffected). A "delete all data" option also clears the active session, photos and banner.
+- **Profile** — custom banner (pick an image or use the built-in graphite gradient that fades into the background) and a circular avatar overlapping the banner's bottom edge, aligned to the left with the text (the photo fills the circle with center-crop and a glass ring on top, like X/Twitter), name/age/height/sex plus a summary row (workouts, total volume, cardio minutes, current weight and change), a week streak badge, body-weight evolution with period filters (30 days / 3 months / 6 months / 1 year / all) and edit/delete weight entries, 8-week volume chart, personal records (max weight, estimated 1RM, gain since the first record), a "Dados pessoais" dialog opened from the pencil icon to edit name/age/height/sex/weight, and a toggle to include or exclude strength-training calories from the Home total (cardio is unaffected). A "delete all data" option also clears the active session, photos and banner.
 
 ## Calorie estimates
 
@@ -88,7 +88,7 @@ app\build\outputs\apk\debug\app-debug.apk
 
 ### Option 1 — Download the APK (recommended)
 
-1. Go to the [**Releases**](https://github.com/jonnzitos/set-android/releases/latest) page and download the APK file (e.g. `Set-1.2.0.apk`) directly on your phone.
+1. Go to the [**Releases**](https://github.com/jonnzitos/set-android/releases/latest) page and download the APK file (e.g. `Set-1.2.1.apk`) directly on your phone.
 2. Open the downloaded file. If Android blocks the install, allow your browser or file manager to install unknown apps (**Settings → Apps → Special access → Install unknown apps**).
 3. Tap **Install**, then open **Set**.
 
@@ -100,7 +100,7 @@ The release APK is minified, optimized with R8 and signed with the project's rel
 2. Install the downloaded or locally built APK:
 
 ```powershell
-adb install -r Set-1.2.0.apk
+adb install -r Set-1.2.1.apk
 # or, for a locally built debug APK:
 adb install -r app\build\outputs\apk\debug\app-debug.apk
 ```
