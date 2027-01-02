@@ -22,6 +22,7 @@ import com.set.app.ui.cardio.CardioFormFragment
 import com.set.app.ui.history.SessionDetailFragment
 import com.set.app.ui.progress.ProgressFragment
 import com.set.app.ui.session.SessionFragment
+import com.set.app.ui.settings.SettingsFragment
 import com.set.app.ui.showIf
 import com.set.app.ui.workouts.WorkoutDetailFragment
 
@@ -88,6 +89,10 @@ class DashboardFragment : BaseFragment() {
 
         binding.progressLink.setOnClickListener {
             host.push(ProgressFragment())
+        }
+
+        binding.settingsButton.setOnClickListener {
+            host.push(SettingsFragment())
         }
 
         binding.activeResume.setOnClickListener {

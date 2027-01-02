@@ -13,15 +13,12 @@ import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.set.app.ActiveSessionService
 import com.set.app.R
 import com.set.app.data.CardioEntry
 import com.set.app.data.HistorySet
 import com.set.app.data.Profile
 import com.set.app.data.Session
-import com.set.app.data.SetRepository
 import com.set.app.data.WeightEntry
 import com.set.app.databinding.DialogPersonalDataBinding
 import com.set.app.databinding.FragmentProfileBinding
@@ -41,9 +38,6 @@ import com.set.app.ui.hideKeyboard
 import com.set.app.ui.intOrNull
 import com.set.app.ui.showIf
 import com.set.app.ui.textValue
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlin.math.abs
 
 class ProfileFragment : BaseFragment() {
@@ -53,9 +47,6 @@ class ProfileFragment : BaseFragment() {
 
     private val sexOptions = listOf("Masculino", "Feminino", "Outro", "Não informar")
     private var loadedProfile = Profile()
-
-    private var settingCaloriesSwitch = false
-    private var caloriesTouched = false
 
     private var selectedPeriod = WeightPeriod.D90
     private var showAllWeights = false
@@ -105,7 +96,6 @@ class ProfileFragment : BaseFragment() {
             showAllWeights = it.getBoolean(KEY_SHOW_ALL, false)
         }
         b.addWeight.setOnClickListener { addWeight() }
-        b.clearData.setOnClickListener { confirmClear() }
         b.editButton.setOnClickListener { showPersonalDataDialog() }
         b.avatarContainer.setOnClickListener { showImageMenu(avatar = true) }
         b.bannerButton.setOnClickListener { showImageMenu(avatar = false) }
@@ -121,13 +111,6 @@ class ProfileFragment : BaseFragment() {
         b.streakLabel.compoundDrawablePadding = dp(6)
 
         setupPeriodChips()
-
-        b.strengthCaloriesSwitch.setOnCheckedChangeListener { _, checked ->
-            if (!settingCaloriesSwitch) {
-                caloriesTouched = true
-                updateIncludeStrengthCalories(checked)
-            }
-        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -173,13 +156,12 @@ class ProfileFragment : BaseFragment() {
         val b = _binding ?: return
         val profile = data.profile
         loadedProfile = profile
-        if (!caloriesTouched) setCaloriesSwitch(profile.includeStrengthCalories)
 
         if (data.avatarChanged) {
             loadedAvatarPath = profile.avatarPath
             loadedAvatar = data.avatarBitmap
-            applyAvatar()
         }
+        applyAvatar()
         if (data.bannerChanged) {
             loadedBannerPath = profile.bannerPath
             loadedBanner = data.bannerBitmap
@@ -250,18 +232,17 @@ class ProfileFragment : BaseFragment() {
         val b = _binding ?: return
         val bitmap = loadedAvatar
         if (bitmap != null) {
-            b.avatarImage.setImageBitmap(bitmap)
             // Como no perfil do X: a foto preenche o círculo todo (corte centralizado);
-            // o anel de vidro fica por cima pelo foreground (@drawable/bg_avatar_stroke).
+            // o anel de vidro é uma view sobreposta (@drawable/bg_avatar_stroke).
             b.avatarImage.setPadding(0, 0, 0, 0)
-            b.avatarImage.imageTintList = null
             b.avatarImage.scaleType = ImageView.ScaleType.CENTER_CROP
+            b.avatarImage.imageTintList = null
+            b.avatarImage.setImageBitmap(bitmap)
+            b.avatarPlaceholder.visibility = View.GONE
         } else {
-            b.avatarImage.setImageResource(R.drawable.ic_person)
-            b.avatarImage.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.textDim))
-            val pad = dp(30)
-            b.avatarImage.setPadding(pad, pad, pad, pad)
-            b.avatarImage.scaleType = ImageView.ScaleType.CENTER_INSIDE
+            b.avatarImage.setImageDrawable(null)
+            b.avatarImage.imageTintList = null
+            b.avatarPlaceholder.visibility = View.VISIBLE
         }
     }
 
@@ -419,32 +400,6 @@ class ProfileFragment : BaseFragment() {
         }
     }
 
-    private fun setCaloriesSwitch(checked: Boolean) {
-        settingCaloriesSwitch = true
-        binding.strengthCaloriesSwitch.isChecked = checked
-        settingCaloriesSwitch = false
-    }
-
-    /** Salva a preferência de calorias da musculação imediatamente, sem tocar no resto do perfil. */
-    private fun updateIncludeStrengthCalories(enabled: Boolean) {
-        // Escopo da Activity: a gravação não pode ser cancelada ao trocar de aba.
-        val appContext = requireContext().applicationContext
-        requireActivity().lifecycleScope.launch {
-            val result = withContext(Dispatchers.IO) {
-                runCatching { SetRepository.get(appContext).setIncludeStrengthCalories(enabled) }
-            }
-            result.onSuccess {
-                loadedProfile = loadedProfile.copy(includeStrengthCalories = enabled)
-            }.onFailure {
-                it.printStackTrace()
-                if (_binding != null) {
-                    toast("Erro ao salvar a preferência")
-                    setCaloriesSwitch(loadedProfile.includeStrengthCalories)
-                }
-            }
-        }
-    }
-
     /** Atualiza apenas o estado de seleção dos chips, sem recriar as views. */
     private fun updateChipsSelection(container: ViewGroup, selectedLabel: String) {
         for (i in 0 until container.childCount) {
@@ -529,8 +484,7 @@ class ProfileFragment : BaseFragment() {
                     heightCm = height,
                     weightKg = weight ?: previous.weightKg,
                     weightUpdatedAt = updatedAt,
-                    includeStrengthCalories = _binding?.strengthCaloriesSwitch?.isChecked
-                        ?: previous.includeStrengthCalories,
+                    includeStrengthCalories = previous.includeStrengthCalories,
                     avatarPath = previous.avatarPath,
                     bannerPath = previous.bannerPath
                 )
@@ -617,24 +571,6 @@ class ProfileFragment : BaseFragment() {
             repo.saveProfile(profile.copy(weightKg = latest.weightKg, weightUpdatedAt = latest.recordedAt))
         } else {
             repo.saveProfile(profile.copy(weightKg = null, weightUpdatedAt = null))
-        }
-    }
-
-    private fun confirmClear() {
-        Dialogs.confirm(
-            requireContext(),
-            "Apagar todos os dados",
-            "Treinos, histórico, cardio, registros de peso, perfil, foto e banner serão removidos deste aparelho. Não é possível desfazer.",
-            "Apagar tudo"
-        ) {
-            bg({ repo.clearAll() }) {
-                ActiveSessionService.stop(requireContext())
-                toast("Todos os dados foram apagados")
-                caloriesTouched = false
-                loadedProfile = Profile()
-                showAllWeights = false
-                load()
-            }
         }
     }
 

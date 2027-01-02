@@ -23,13 +23,33 @@
             android:layout_height="wrap_content"
             android:text="Hoje" />
 
-        <TextView
-            android:id="@+id/titleText"
-            style="@style/Text.Title"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="Início" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/titleText"
+                style="@style/Text.Title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Início" />
+
+            <ImageView
+                android:id="@+id/settingsButton"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:contentDescription="Configurações"
+                android:focusable="true"
+                android:padding="9dp"
+                android:src="@drawable/ic_settings"
+                app:tint="@color/text" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/dateLabel"

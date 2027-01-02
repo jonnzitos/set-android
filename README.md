@@ -8,14 +8,15 @@ No account, no server, no ads, no tracking — everything is stored locally on t
 
 ## Features
 
-- **Home** — weekly calories (strength + cardio, with an option to exclude strength calories), today's workout, an "ongoing workout" resume card, weekly progress with a "Ver evolução ›" link to the Progress screen, total volume, sets, cardio minutes, and recent activity.
+- **Home** — weekly calories (strength + cardio, with the strength-calorie option in Settings), today's workout, an "ongoing workout" resume card, weekly progress with a "Ver evolução ›" link to the Progress screen, total volume, sets, cardio minutes, recent activity, and a gear icon next to the title that opens Settings.
 - **Training (Workouts + Cardio tab)** — a glass segmented control switches between Workouts and Cardio. **Workouts**: weekly routine from Monday to Sunday, create/edit/duplicate/delete workouts, inline-editable exercises (sets, reps, weight), drag-and-drop reordering, and an optional sample routine (Push / Pull / Legs / Upper).
 - **Workout session** — sets pre-filled from the most recent recorded session for each exercise (mirroring its sets, reps and weights; routine targets are used when there is no history), check off completed sets, adjust reps and weight, add extra sets, elapsed timer, and a live summary of volume and calories. Finishing a workout saves an **immutable snapshot** to history, so later changes to routines never rewrite the past.
 - **Active session in the background** — the ongoing workout is saved to the database on every change and kept alive by a foreground service with a persistent notification (chronometer + tap to return). Closing/minimizing the app never loses progress; reopening it returns straight to the active session. Leaving the session keeps it running; it only ends when completed or explicitly discarded.
 - **History** — session list, detail view with stats, sets grouped by exercise, comparison against the previous session, and session deletion.
 - **Cardio** — treadmill, running, walking, bike, elliptical, rowing, and other activities; weekly summary and an editable history.
 - **Progress** — opened from the Home screen: load chart per exercise (custom Canvas charts, no chart library), personal records (max weight, estimated 1RM, best volume), body-weight evolution, 8-week strength volume, and 8-week cardio calories.
-- **Profile** — custom banner (pick an image or use the built-in graphite gradient that fades into the background) and a circular avatar overlapping the banner's bottom edge, aligned to the left with the text (the photo fills the circle with center-crop and a glass ring on top, like X/Twitter), name/age/height/sex plus a summary row (workouts, total volume, cardio minutes, current weight and change), a week streak badge, body-weight evolution with period filters (30 days / 3 months / 6 months / 1 year / all) and edit/delete weight entries, 8-week volume chart, personal records (max weight, estimated 1RM, gain since the first record), a "Dados pessoais" dialog opened from the pencil icon to edit name/age/height/sex/weight, and a toggle to include or exclude strength-training calories from the Home total (cardio is unaffected). A "delete all data" option also clears the active session, photos and banner.
+- **Profile** — custom banner (pick an image or use the built-in graphite gradient that fades into the background) and a circular avatar overlapping the banner's bottom edge, aligned to the left with the text (the photo fills the circle with center-crop and a glass ring on top, like X/Twitter), name/age/height/sex plus a summary row (workouts, total volume, cardio minutes, current weight and change), a week streak badge, body-weight evolution with period filters (30 days / 3 months / 6 months / 1 year / all) and edit/delete weight entries, 8-week volume chart, personal records (max weight, estimated 1RM, gain since the first record), and a "Dados pessoais" dialog opened from the pencil icon to edit name/age/height/sex/weight.
+- **Settings** — opened from the gear icon in the Home header: toggle whether estimated strength-training calories are included in the Home total (cardio is unaffected) and delete all data (clears the active session, photos and banner).
 
 ## Calorie estimates
 
@@ -50,7 +51,7 @@ app/src/main/java/com/set/app/
   domain/                    Calories, OneRm, Week (weeks start on Monday), Fmt (pt-BR formatting), ProfileStats
   ui/
     common/                  AuroraBackgroundView, LineChartView and BarChartView (Canvas)
-    dashboard/ training/ workouts/ session/ history/ cardio/ progress/ profile/ (ProfileImages saves avatar/banner locally)
+    dashboard/ training/ workouts/ session/ history/ cardio/ progress/ profile/ settings/ (ProfileImages saves avatar/banner locally)
     BaseFragment.kt, Ui.kt, Dialogs.kt
 app/src/main/res/            Layouts, drawables, icons, theme and styles
 app/src/test/java/com/set/app/   JVM unit tests (CaloriesTest, DomainTest, SessionPrefillTest, ProfileStatsTest)
@@ -88,7 +89,7 @@ app\build\outputs\apk\debug\app-debug.apk
 
 ### Option 1 — Download the APK (recommended)
 
-1. Go to the [**Releases**](https://github.com/jonnzitos/set-android/releases/latest) page and download the APK file (e.g. `Set-1.2.1.apk`) directly on your phone.
+1. Go to the [**Releases**](https://github.com/jonnzitos/set-android/releases/latest) page and download the APK file (e.g. `Set-1.2.2.apk`) directly on your phone.
 2. Open the downloaded file. If Android blocks the install, allow your browser or file manager to install unknown apps (**Settings → Apps → Special access → Install unknown apps**).
 3. Tap **Install**, then open **Set**.
 
@@ -100,7 +101,7 @@ The release APK is minified, optimized with R8 and signed with the project's rel
 2. Install the downloaded or locally built APK:
 
 ```powershell
-adb install -r Set-1.2.1.apk
+adb install -r Set-1.2.2.apk
 # or, for a locally built debug APK:
 adb install -r app\build\outputs\apk\debug\app-debug.apk
 ```

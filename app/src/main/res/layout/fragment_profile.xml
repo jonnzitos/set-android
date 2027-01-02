@@ -18,7 +18,7 @@
         <FrameLayout
             android:id="@+id/header"
             android:layout_width="match_parent"
-            android:layout_height="228dp">
+            android:layout_height="212dp">
 
             <ImageView
                 android:id="@+id/bannerImage"
@@ -76,11 +76,11 @@
             <!-- Foto de perfil: círculo sobre a borda inferior do banner, alinhado ao texto. -->
             <FrameLayout
                 android:id="@+id/avatarContainer"
-                android:layout_width="104dp"
-                android:layout_height="104dp"
+                android:layout_width="78dp"
+                android:layout_height="78dp"
                 android:layout_gravity="top|start"
                 android:layout_marginStart="18dp"
-                android:layout_marginTop="124dp"
+                android:layout_marginTop="134dp"
                 android:clickable="true"
                 android:contentDescription="Alterar foto de perfil"
                 android:focusable="true">
@@ -90,12 +90,23 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:background="@drawable/bg_avatar_ring"
-                    android:foreground="@drawable/bg_avatar_stroke"
-                    android:padding="30dp"
-                    android:scaleType="centerInside"
+                    android:scaleType="centerCrop"
+                    app:shapeAppearanceOverlay="@style/CircleImage" />
+
+                <ImageView
+                    android:id="@+id/avatarPlaceholder"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
                     android:src="@drawable/ic_person"
-                    app:shapeAppearanceOverlay="@style/CircleImage"
                     app:tint="@color/textDim" />
+
+                <View
+                    android:id="@+id/avatarRing"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_avatar_stroke" />
             </FrameLayout>
         </FrameLayout>
 
@@ -397,44 +408,6 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Calorias -->
-            <com.google.android.material.card.MaterialCardView
-                style="@style/Set.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="18dp">
-
-                    <TextView
-                        style="@style/Text.Label"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Calorias" />
-
-                    <com.google.android.material.materialswitch.MaterialSwitch
-                        android:id="@+id/strengthCaloriesSwitch"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:text="Incluir calorias da musculação"
-                        android:textColor="@color/text"
-                        android:textSize="14sp" />
-
-                    <TextView
-                        style="@style/Text.Muted"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:lineSpacingExtra="2dp"
-                        android:text="Soma as calorias estimadas dos treinos de força ao total exibido no Início. As calorias do cardio continuam sendo contabilizadas normalmente." />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
             <!-- Sobre -->
             <com.google.android.material.card.MaterialCardView
                 style="@style/Set.Card"
@@ -470,14 +443,6 @@
                         android:layout_marginTop="8dp"
                         android:lineSpacingExtra="2dp"
                         android:text="As calorias são estimativas calculadas por equações fisiológicas (ACSM/MET) e não substituem orientação profissional." />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/clearData"
-                        style="@style/Set.Button.Outline"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
-                        android:text="Apagar todos os dados" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
