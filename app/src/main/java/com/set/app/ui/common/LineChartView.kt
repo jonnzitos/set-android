@@ -3,6 +3,7 @@ package com.set.app.ui.common
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.DashPathEffect
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
@@ -11,7 +12,7 @@ import android.util.AttributeSet
 import android.view.View
 import com.set.app.domain.Fmt
 
-/** Gráfico de linha minimalista, desenhado à mão para evitar dependências. */
+/** Gráfico de linha em vidro: curva suave em gradiente branco→cinza e brilho no último ponto. */
 class LineChartView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
@@ -35,18 +36,49 @@ class LineChartView @JvmOverloads constructor(
         isFakeBoldText = true
     }
     private val gridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#1FFFFFFF")
-        strokeWidth = density
+        color = Color.parseColor("#24FFFFFF")
+        strokeWidth = 1f * density
+        pathEffect = DashPathEffect(floatArrayOf(3f * density, 5f * density), 0f)
     }
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.WHITE
         style = Paint.Style.STROKE
-        strokeWidth = 2.2f * density
+        strokeWidth = 2.6f * density
         strokeCap = Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
     }
-    private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+    private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#D4D4D8")
+    }
+    private val lastDotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.WHITE
+    }
+    private val lastGlowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#40FFFFFF")
+    }
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+
+    private val linePath = Path()
+    private val areaPath = Path()
+    private var fillShader: LinearGradient? = null
+    private var lineShader: LinearGradient? = null
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        if (w <= 0 || h <= 0) return
+        val padLeft = 4f * density
+        val padRight = 8f * density
+        val padTop = 20f * density
+        val baseline = h - 22f * density
+        if (baseline <= padTop) return
+        fillShader = LinearGradient(
+            0f, padTop, 0f, baseline,
+            Color.parseColor("#38FFFFFF"), Color.parseColor("#00FFFFFF"), Shader.TileMode.CLAMP
+        )
+        lineShader = LinearGradient(
+            padLeft, 0f, w - padRight, 0f,
+            Color.WHITE, Color.parseColor("#9B9BA1"), Shader.TileMode.CLAMP
+        )
+    }
 
     fun setPoints(list: List<Point>) {
         points = list
@@ -70,9 +102,9 @@ class LineChartView @JvmOverloads constructor(
         }
 
         val padLeft = 4f * density
-        val padRight = 4f * density
-        val padTop = 18f * density
-        val padBottom = 20f * density
+        val padRight = 8f * density
+        val padTop = 20f * density
+        val padBottom = 22f * density
         val chartW = w - padLeft - padRight
         val chartH = h - padTop - padBottom
         if (chartW <= 0f || chartH <= 0f) return
@@ -99,32 +131,48 @@ class LineChartView @JvmOverloads constructor(
             return padTop + chartH - ratio * chartH
         }
 
-        val line = Path()
-        points.forEachIndexed { index, point ->
-            val x = xAt(index)
-            val y = yAt(point.value)
-            if (index == 0) line.moveTo(x, y) else line.lineTo(x, y)
-        }
+        val coords = points.mapIndexed { index, point -> xAt(index) to yAt(point.value) }
+        val baseline = padTop + chartH
 
         if (points.size > 1) {
-            val area = Path(line)
-            area.lineTo(xAt(points.size - 1), padTop + chartH)
-            area.lineTo(xAt(0), padTop + chartH)
-            area.close()
-            fillPaint.shader = LinearGradient(
-                0f, padTop, 0f, padTop + chartH,
-                0x33FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP
-            )
-            canvas.drawPath(area, fillPaint)
+            linePath.reset()
+            linePath.moveTo(coords[0].first, coords[0].second)
+            for (i in 1 until coords.size) {
+                val (px, py) = coords[i - 1]
+                val (cx, cy) = coords[i]
+                val midX = (px + cx) / 2f
+                linePath.cubicTo(midX, py, midX, cy, cx, cy)
+            }
+
+            areaPath.reset()
+            areaPath.addPath(linePath)
+            areaPath.lineTo(coords.last().first, baseline)
+            areaPath.lineTo(coords.first().first, baseline)
+            areaPath.close()
+
+            fillPaint.shader = fillShader
+            canvas.drawPath(areaPath, fillPaint)
             fillPaint.shader = null
-            canvas.drawPath(line, linePaint)
+
+            linePaint.shader = lineShader
+            canvas.drawPath(linePath, linePaint)
+            linePaint.shader = null
         }
 
-        points.forEachIndexed { index, point ->
-            canvas.drawCircle(xAt(index), yAt(point.value), 3f * density, dotPaint)
+        // Pontos intermediários discretos.
+        coords.forEachIndexed { index, (x, y) ->
+            if (index != coords.lastIndex || points.size == 1) {
+                canvas.drawCircle(x, y, 2.6f * density, dotPaint)
+            }
         }
 
-        canvas.drawText(Fmt.weight(rawMax), padLeft, padTop - 5f * density, valuePaint)
+        // Último ponto com brilho.
+        val (lastX, lastY) = coords.last()
+        canvas.drawCircle(lastX, lastY, 9f * density, lastGlowPaint)
+        canvas.drawCircle(lastX, lastY, 4.2f * density, lastDotPaint)
+        canvas.drawCircle(lastX, lastY, 2f * density, dotPaint)
+
+        canvas.drawText(Fmt.weight(rawMax), padLeft, padTop - 6f * density, valuePaint)
 
         val indices = when {
             points.size <= 4 -> points.indices.toList()

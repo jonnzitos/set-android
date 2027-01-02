@@ -1,13 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#0A0A0B</color>
-    <color name="surface">#141416</color>
-    <color name="surface2">#1C1C20</color>
-    <color name="stroke">#2A2A2F</color>
+    <!-- Fundo e superfícies opacas (diálogos, menus e popups) -->
+    <color name="bg">#050505</color>
+    <color name="bgDeep">#000000</color>
+    <color name="surface">#121212</color>
+    <color name="surface2">#1B1B1C</color>
+    <color name="stroke">#2A2A2D</color>
+
+    <!-- Texto -->
     <color name="text">#FFFFFF</color>
     <color name="textDim">#9B9BA1</color>
     <color name="textMuted">#6C6C73</color>
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
     <color name="transparent">#00000000</color>
+
+    <!-- Vidro (liquid glass) monocromático: apenas branco/cinza com transparência -->
+    <color name="glass">#12FFFFFF</color>
+    <color name="glassStrong">#22FFFFFF</color>
+    <color name="glassStroke">#2EFFFFFF</color>
+    <color name="glassHighlight">#66FFFFFF</color>
+    <color name="glassScrim">#B3121214</color>
+    <color name="glassNav">#B8141416</color>
+
+    <!-- Banner do perfil: degradê grafite que se funde ao fundo -->
+    <color name="bannerStart">#3A3A3C</color>
+    <color name="bannerMid">#1C1C1E</color>
+    <color name="bannerEnd">#090909</color>
 </resources>

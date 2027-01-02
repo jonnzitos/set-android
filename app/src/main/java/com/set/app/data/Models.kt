@@ -8,7 +8,11 @@ data class Profile(
     val weightKg: Double? = null,
     val weightUpdatedAt: Long? = null,
     /** Se as calorias estimadas da musculação entram no total exibido no Início. */
-    val includeStrengthCalories: Boolean = true
+    val includeStrengthCalories: Boolean = true,
+    /** Caminho local da foto de perfil (arquivo em filesDir/profile). */
+    val avatarPath: String? = null,
+    /** Caminho local da imagem de banner (arquivo em filesDir/profile). */
+    val bannerPath: String? = null
 ) {
     val hasBodyData: Boolean get() = weightKg != null && weightKg > 0
 }
@@ -94,6 +98,15 @@ data class SetPoint(
     val sessionId: Long,
     val finishedAt: Long,
     val workoutName: String,
+    val reps: Int,
+    val weight: Double
+)
+
+/** Série concluída no histórico, com o exercício — usada nos recordes pessoais. */
+data class HistorySet(
+    val exerciseName: String,
+    val sessionId: Long,
+    val finishedAt: Long,
     val reps: Int,
     val weight: Double
 )

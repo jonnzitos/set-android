@@ -15,7 +15,7 @@ No account, no server, no ads, no tracking — everything is stored locally on t
 - **History** — session list, detail view with stats, sets grouped by exercise, comparison against the previous session, and session deletion.
 - **Cardio** — treadmill, running, walking, bike, elliptical, rowing, and other activities; weekly summary and an editable history.
 - **Progress** — load chart per exercise (custom Canvas charts, no chart library), personal records (max weight, estimated 1RM, best volume), body-weight evolution, 8-week strength volume, and 8-week cardio calories.
-- **Profile** — name, age, height, sex, body weight, weight history with chart, edit/delete weight entries, a toggle to include or exclude strength-training calories from the Home total (cardio is unaffected), and a "delete all data" option that also clears any active session.
+- **Profile** — custom banner (pick an image or use the built-in aurora gradient that fades into the background) and circular avatar, name/age/height/sex plus a summary row (workouts, total volume, cardio minutes, current weight and change), a week streak badge, body-weight evolution with period filters (30 days / 3 months / 6 months / 1 year / all) and edit/delete weight entries, 8-week volume chart, personal records (max weight, estimated 1RM, gain since the first record), editable personal data, and a toggle to include or exclude strength-training calories from the Home total (cardio is unaffected). A "delete all data" option also clears the active session, photos and banner.
 
 ## Calorie estimates
 
@@ -33,7 +33,7 @@ Every value is an **estimate** (the UI states this clearly) and uses the most re
 ## Tech stack
 
 - **Language:** Kotlin 2.0.21
-- **UI:** XML layouts + ViewBinding, single `Activity` with `FragmentManager` back stack, `BottomNavigationView`, Material 3 dark theme
+- **UI:** XML layouts + ViewBinding, single `Activity` with `FragmentManager` back stack, floating glass `BottomNavigationView`, Material 3 dark theme with Liquid Glass-inspired translucent surfaces and a custom aurora background (no extra libraries)
 - **Database:** raw SQLite (`SQLiteOpenHelper`), no ORM
 - **Charts:** custom `View`s drawn on `Canvas`
 - **Async:** Kotlin Coroutines
@@ -47,16 +47,16 @@ Every value is an **estimate** (the UI states this clearly) and uses the most re
 app/src/main/java/com/set/app/
   MainActivity.kt            Single activity, tabs and navigation back stack
   data/                      Models, SQLiteOpenHelper and repository
-  domain/                    Calories, OneRm, Week (weeks start on Monday), Fmt (pt-BR formatting)
+  domain/                    Calories, OneRm, Week (weeks start on Monday), Fmt (pt-BR formatting), ProfileStats
   ui/
-    common/                  LineChartView and BarChartView (Canvas)
-    dashboard/ workouts/ session/ history/ cardio/ progress/ profile/
+    common/                  AuroraBackgroundView, LineChartView and BarChartView (Canvas)
+    dashboard/ workouts/ session/ history/ cardio/ progress/ profile/ (ProfileImages saves avatar/banner locally)
     BaseFragment.kt, Ui.kt, Dialogs.kt
 app/src/main/res/            Layouts, drawables, icons, theme and styles
-app/src/test/java/com/set/app/   JVM unit tests (CaloriesTest, DomainTest, SessionPrefillTest)
+app/src/test/java/com/set/app/   JVM unit tests (CaloriesTest, DomainTest, SessionPrefillTest, ProfileStatsTest)
 ```
 
-Database `set.db` (version 2): tables `profile` (includes `include_strength_calories`), `weight_log`, `workouts`, `exercises`, `sessions`, `session_sets`, `cardio`, `active_session`, `active_session_sets`.
+Database `set.db` (version 3): tables `profile` (includes `include_strength_calories`, `avatar_path` and `banner_path`), `weight_log`, `workouts`, `exercises`, `sessions`, `session_sets`, `cardio`, `active_session`, `active_session_sets`. Avatar and banner images are downscaled and stored as JPEG files in the app's private `filesDir/profile` folder; the database stores only their paths.
 
 The app UI is in Brazilian Portuguese (pt-BR).
 
@@ -88,7 +88,7 @@ app\build\outputs\apk\debug\app-debug.apk
 
 ### Option 1 — Download the APK (recommended)
 
-1. Go to the [**Releases**](https://github.com/jonnzitos/set-android/releases/latest) page and download the APK file (e.g. `Set-1.0.3.apk`) directly on your phone.
+1. Go to the [**Releases**](https://github.com/jonnzitos/set-android/releases/latest) page and download the APK file (e.g. `Set-1.1.0.apk`) directly on your phone.
 2. Open the downloaded file. If Android blocks the install, allow your browser or file manager to install unknown apps (**Settings → Apps → Special access → Install unknown apps**).
 3. Tap **Install**, then open **Set**.
 
@@ -100,7 +100,7 @@ The release APK is minified, optimized with R8 and signed with the project's rel
 2. Install the downloaded or locally built APK:
 
 ```powershell
-adb install -r Set-1.0.3.apk
+adb install -r Set-1.1.0.apk
 # or, for a locally built debug APK:
 adb install -r app\build\outputs\apk\debug\app-debug.apk
 ```
@@ -111,7 +111,7 @@ Open **Set**. Tap **Carregar rotina de exemplo** in the Workouts tab to load the
 
 ## Data & privacy
 
-All data stays on the device inside the app's private database. Uninstalling the app removes everything; inside the app, **Perfil → Apagar todos os dados** clears workouts, history, cardio, weight entries, and profile.
+All data stays on the device inside the app's private database. Uninstalling the app removes everything; inside the app, **Perfil → Apagar todos os dados** clears workouts, history, cardio, weight entries, profile, avatar and banner.
 
 Calorie values are estimates calculated with physiological equations (ACSM/MET) and are not medical advice.
 

@@ -21,7 +21,9 @@ class SetDbHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, D
                 height_cm REAL,
                 weight_kg REAL,
                 weight_updated_at INTEGER,
-                include_strength_calories INTEGER NOT NULL DEFAULT 1
+                include_strength_calories INTEGER NOT NULL DEFAULT 1,
+                avatar_path TEXT,
+                banner_path TEXT
             )
             """.trimIndent()
         )
@@ -120,6 +122,10 @@ class SetDbHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, D
             db.execSQL("ALTER TABLE profile ADD COLUMN include_strength_calories INTEGER NOT NULL DEFAULT 1")
             createActiveSessionTables(db)
         }
+        if (oldVersion < 3) {
+            db.execSQL("ALTER TABLE profile ADD COLUMN avatar_path TEXT")
+            db.execSQL("ALTER TABLE profile ADD COLUMN banner_path TEXT")
+        }
     }
 
     /** Tabelas do treino ativo persistido (mantido até concluir ou descartar). */
@@ -154,6 +160,6 @@ class SetDbHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, D
 
     companion object {
         const val DB_NAME = "set.db"
-        const val DB_VERSION = 2
+        const val DB_VERSION = 3
     }
 }

@@ -68,13 +68,32 @@
         <item name="android:textColor">@color/text</item>
     </style>
 
+    <style name="Text.StatValue">
+        <item name="android:textSize">20sp</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <style name="Text.StatLabel">
+        <item name="android:textSize">9sp</item>
+        <item name="android:textColor">@color/textMuted</item>
+        <item name="android:letterSpacing">0.04</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:gravity">center</item>
+    </style>
+
     <style name="Set.Button" parent="Widget.Material3.Button">
         <item name="backgroundTint">@color/white</item>
         <item name="android:textColor">@color/black</item>
         <item name="android:textSize">14sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textAllCaps">false</item>
-        <item name="cornerRadius">14dp</item>
+        <item name="cornerRadius">16dp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="android:minHeight">50dp</item>
@@ -84,11 +103,12 @@
 
     <style name="Set.Button.Outline" parent="Widget.Material3.Button.OutlinedButton">
         <item name="android:textColor">@color/text</item>
-        <item name="strokeColor">@color/stroke</item>
+        <item name="backgroundTint">@color/glass</item>
+        <item name="strokeColor">@color/glassStroke</item>
         <item name="android:textSize">14sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textAllCaps">false</item>
-        <item name="cornerRadius">14dp</item>
+        <item name="cornerRadius">16dp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="android:minHeight">50dp</item>
@@ -105,16 +125,23 @@
         <item name="android:stateListAnimator">@null</item>
     </style>
 
+    <!-- Cartão de vidro translúcido: deixa a aurora de fundo atravessar de leve. -->
     <style name="Set.Card" parent="Widget.Material3.CardView.Filled">
-        <item name="cardBackgroundColor">@color/surface</item>
-        <item name="cardCornerRadius">20dp</item>
+        <item name="cardBackgroundColor">@color/glass</item>
+        <item name="cardCornerRadius">24dp</item>
         <item name="cardElevation">0dp</item>
-        <item name="strokeColor">@color/stroke</item>
+        <item name="strokeColor">@color/glassStroke</item>
         <item name="strokeWidth">1dp</item>
+        <item name="rippleColor">@color/glassStrong</item>
+    </style>
+
+    <style name="Set.Card.Hero" parent="Set.Card">
+        <item name="cardBackgroundColor">@color/glassStrong</item>
+        <item name="cardCornerRadius">28dp</item>
     </style>
 
     <style name="Set.Card.Tight" parent="Set.Card">
-        <item name="cardCornerRadius">16dp</item>
+        <item name="cardCornerRadius">18dp</item>
     </style>
 
     <style name="Set.Input">
@@ -164,4 +191,36 @@
         <item name="android:focusable">true</item>
         <item name="android:includeFontPadding">false</item>
     </style>
+
+    <!-- Avatar circular (ShapeableImageView). -->
+    <style name="CircleImage">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <!-- Indicador ativo discreto na barra de navegação de vidro (pílula cinza translúcida). -->
+    <style name="Set.NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/glassStrong</item>
+        <item name="shapeAppearance">@style/Set.NavIndicatorShape</item>
+        <item name="android:width">58dp</item>
+        <item name="android:height">36dp</item>
+    </style>
+
+    <style name="Set.NavIndicatorShape" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <!-- Textos da barra inferior: aba ativa em branco/negrito, inativas em cinza. -->
+    <style name="Set.NavText" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">11sp</item>
+        <item name="android:letterSpacing">0.01</item>
+    </style>
+
+    <style name="Set.NavText.Active" parent="Set.NavText">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Set.NavText.Inactive" parent="Set.NavText" />
 </resources>

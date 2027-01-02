@@ -14,7 +14,8 @@ import java.util.concurrent.TimeUnit
  */
 class SetRepository private constructor(context: Context) {
 
-    private val helper = SetDbHelper(context.applicationContext)
+    private val appContext = context.applicationContext
+    private val helper = SetDbHelper(appContext)
     private val db: SQLiteDatabase get() = helper.writableDatabase
 
     /** Serializa as gravações automáticas do treino ativo fora da thread principal. */
@@ -32,7 +33,9 @@ class SetRepository private constructor(context: Context) {
                     heightCm = c.dblOrNull("height_cm"),
                     weightKg = c.dblOrNull("weight_kg"),
                     weightUpdatedAt = c.longOrNull("weight_updated_at"),
-                    includeStrengthCalories = c.intOrNull("include_strength_calories")?.let { it != 0 } ?: true
+                    includeStrengthCalories = c.intOrNull("include_strength_calories")?.let { it != 0 } ?: true,
+                    avatarPath = c.str("avatar_path"),
+                    bannerPath = c.str("banner_path")
                 )
             }
         }
@@ -49,8 +52,28 @@ class SetRepository private constructor(context: Context) {
             put("weight_kg", profile.weightKg)
             put("weight_updated_at", profile.weightUpdatedAt)
             put("include_strength_calories", if (profile.includeStrengthCalories) 1 else 0)
+            put("avatar_path", profile.avatarPath)
+            put("banner_path", profile.bannerPath)
         }
         db.insertWithOnConflict("profile", null, values, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    /** Atualiza só o caminho da foto de perfil, sem tocar nos demais campos. */
+    fun setAvatarPath(path: String?) = updateProfileColumn("avatar_path", path)
+
+    /** Atualiza só o caminho do banner, sem tocar nos demais campos. */
+    fun setBannerPath(path: String?) = updateProfileColumn("banner_path", path)
+
+    private fun updateProfileColumn(column: String, value: String?) {
+        require(column == "avatar_path" || column == "banner_path")
+        val values = ContentValues().apply { put(column, value) }
+        if (db.update("profile", values, "id = 1", null) == 0) {
+            val insert = ContentValues().apply {
+                put("id", 1)
+                put(column, value)
+            }
+            db.insertWithOnConflict("profile", null, insert, SQLiteDatabase.CONFLICT_REPLACE)
+        }
     }
 
     /** Atualiza somente a preferência de calorias da musculação, sem tocar nos demais campos. */
@@ -386,6 +409,34 @@ class SetRepository private constructor(context: Context) {
         return list
     }
 
+    /** Todas as séries concluídas do histórico, em ordem cronológica (para recordes). */
+    fun historySets(): List<HistorySet> {
+        val list = ArrayList<HistorySet>()
+        db.rawQuery(
+            """
+            SELECT ss.exercise_name, ss.session_id, s.finished_at, ss.reps, ss.weight
+            FROM session_sets ss
+            INNER JOIN sessions s ON s.id = ss.session_id
+            WHERE ss.completed = 1
+            ORDER BY s.finished_at ASC, ss.set_index ASC
+            """.trimIndent(),
+            null
+        ).use { c ->
+            while (c.moveToNext()) {
+                list.add(
+                    HistorySet(
+                        exerciseName = c.getString(0),
+                        sessionId = c.getLong(1),
+                        finishedAt = c.getLong(2),
+                        reps = c.getInt(3),
+                        weight = c.getDouble(4)
+                    )
+                )
+            }
+        }
+        return list
+    }
+
     /** Nomes de exercícios disponíveis: histórico + rotinas atuais. */
     fun exerciseNames(): List<String> {
         val names = LinkedHashSet<String>()
@@ -557,6 +608,8 @@ class SetRepository private constructor(context: Context) {
             db.delete("active_session_sets", null, null)
             db.delete("active_session", null, null)
         }
+        // Fotos e banner ficam em filesDir/profile; removê-los evita dados órfãos.
+        runCatching { java.io.File(appContext.filesDir, "profile").deleteRecursively() }
     }
 
     private fun <T> tx(block: () -> T): T {

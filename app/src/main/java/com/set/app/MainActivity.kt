@@ -2,9 +2,11 @@ package com.set.app
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Outline
 import android.graphics.Rect
 import android.os.Bundle
 import android.view.View
+import android.view.ViewOutlineProvider
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import androidx.activity.addCallback
@@ -38,6 +40,13 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        // Contorno arredondado para a sombra da cápsula de vidro da barra inferior.
+        binding.bottomNav.outlineProvider = object : ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: Outline) {
+                outline.setRoundRect(0, 0, view.width, view.height, 40f * resources.displayMetrics.density)
+            }
+        }
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setupInsets()
@@ -265,8 +274,7 @@ class MainActivity : AppCompatActivity() {
     private fun syncChrome() {
         val root = supportFragmentManager.backStackEntryCount == 0
         val showNav = root && !imeVisible
-        binding.bottomNav.visibility = if (showNav) View.VISIBLE else View.GONE
-        binding.navDivider.visibility = if (showNav) View.VISIBLE else View.GONE
+        binding.navBar.visibility = if (showNav) View.VISIBLE else View.GONE
         if (!root) return
 
         val id = when (supportFragmentManager.findFragmentById(R.id.container)) {
