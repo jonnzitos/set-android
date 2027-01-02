@@ -19,12 +19,10 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import com.set.app.data.SetRepository
 import com.set.app.databinding.ActivityMainBinding
-import com.set.app.ui.cardio.CardioFragment
 import com.set.app.ui.dashboard.DashboardFragment
 import com.set.app.ui.profile.ProfileFragment
-import com.set.app.ui.progress.ProgressFragment
 import com.set.app.ui.session.SessionFragment
-import com.set.app.ui.workouts.WorkoutsFragment
+import com.set.app.ui.training.TrainingFragment
 import java.lang.ref.WeakReference
 
 class MainActivity : AppCompatActivity() {
@@ -52,7 +50,13 @@ class MainActivity : AppCompatActivity() {
         setupInsets()
         setupKeyboardHandling()
 
-        currentTab = savedInstanceState?.getInt(KEY_TAB, R.id.tab_home) ?: R.id.tab_home
+        // Abas salvas por versões anteriores: Treinos/Cardio viram a aba Treinos e Evolução volta ao Início.
+        val savedTab = savedInstanceState?.getInt(KEY_TAB, R.id.tab_home) ?: R.id.tab_home
+        currentTab = when (savedTab) {
+            R.id.tab_workouts, R.id.tab_cardio -> R.id.tab_training
+            R.id.tab_progress -> R.id.tab_home
+            else -> if (binding.bottomNav.menu.findItem(savedTab) != null) savedTab else R.id.tab_home
+        }
 
         binding.bottomNav.setOnItemSelectedListener { item ->
             if (currentTab == item.itemId && supportFragmentManager.backStackEntryCount == 0 &&
@@ -69,6 +73,14 @@ class MainActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this) {
             when {
                 supportFragmentManager.backStackEntryCount > 0 -> supportFragmentManager.popBackStack()
+                currentTab == R.id.tab_training -> {
+                    val current = supportFragmentManager.findFragmentById(R.id.container)
+                    if (current is TrainingFragment && current.handleBack()) {
+                        // Consumido: voltou de Cardio para Treinos.
+                    } else {
+                        binding.bottomNav.selectedItemId = R.id.tab_home
+                    }
+                }
                 currentTab != R.id.tab_home -> binding.bottomNav.selectedItemId = R.id.tab_home
                 else -> finish()
             }
@@ -242,9 +254,7 @@ class MainActivity : AppCompatActivity() {
         hideIme()
         supportFragmentManager.popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
         val fragment: Fragment = when (tabId) {
-            R.id.tab_workouts -> WorkoutsFragment()
-            R.id.tab_cardio -> CardioFragment()
-            R.id.tab_progress -> ProgressFragment()
+            R.id.tab_training -> TrainingFragment()
             R.id.tab_profile -> ProfileFragment()
             else -> DashboardFragment()
         }
@@ -279,9 +289,7 @@ class MainActivity : AppCompatActivity() {
 
         val id = when (supportFragmentManager.findFragmentById(R.id.container)) {
             is DashboardFragment -> R.id.tab_home
-            is WorkoutsFragment -> R.id.tab_workouts
-            is CardioFragment -> R.id.tab_cardio
-            is ProgressFragment -> R.id.tab_progress
+            is TrainingFragment -> R.id.tab_training
             is ProfileFragment -> R.id.tab_profile
             else -> currentTab
         }

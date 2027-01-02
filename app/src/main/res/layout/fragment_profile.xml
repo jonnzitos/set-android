@@ -14,11 +14,11 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- Cabeçalho: banner full-bleed com degradê que se funde ao fundo, avatar sobreposto. -->
+        <!-- Cabeçalho: banner full-bleed com degradê que se funde ao fundo. -->
         <FrameLayout
             android:id="@+id/header"
             android:layout_width="match_parent"
-            android:layout_height="286dp">
+            android:layout_height="236dp">
 
             <ImageView
                 android:id="@+id/bannerImage"
@@ -72,40 +72,6 @@
                     android:src="@drawable/ic_image"
                     app:tint="@color/white" />
             </LinearLayout>
-
-            <FrameLayout
-                android:id="@+id/avatarContainer"
-                android:layout_width="104dp"
-                android:layout_height="104dp"
-                android:layout_gravity="bottom|end"
-                android:layout_marginEnd="18dp"
-                android:layout_marginBottom="8dp"
-                android:clickable="true"
-                android:contentDescription="Alterar foto de perfil"
-                android:focusable="true">
-
-                <com.google.android.material.imageview.ShapeableImageView
-                    android:id="@+id/avatarImage"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@drawable/bg_avatar_ring"
-                    android:padding="26dp"
-                    android:scaleType="centerInside"
-                    android:src="@drawable/ic_person"
-                    app:shapeAppearanceOverlay="@style/CircleImage"
-                    app:tint="@color/textDim" />
-
-                <ImageView
-                    android:id="@+id/avatarBadge"
-                    android:layout_width="30dp"
-                    android:layout_height="30dp"
-                    android:layout_gravity="bottom|end"
-                    android:background="@drawable/bg_circle_glass"
-                    android:importantForAccessibility="no"
-                    android:padding="8dp"
-                    android:src="@drawable/ic_add"
-                    app:tint="@color/white" />
-            </FrameLayout>
         </FrameLayout>
 
         <LinearLayout
@@ -116,12 +82,34 @@
             android:paddingEnd="18dp"
             android:paddingBottom="36dp">
 
+            <!-- Foto de perfil: círculo maior, à esquerda e acima do nome; a imagem aparece inteira. -->
+            <FrameLayout
+                android:id="@+id/avatarContainer"
+                android:layout_width="168dp"
+                android:layout_height="168dp"
+                android:layout_marginTop="14dp"
+                android:clickable="true"
+                android:contentDescription="Alterar foto de perfil"
+                android:focusable="true">
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/avatarImage"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_avatar_ring"
+                    android:padding="52dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_person"
+                    app:shapeAppearanceOverlay="@style/CircleImage"
+                    app:tint="@color/textDim" />
+            </FrameLayout>
+
             <TextView
                 android:id="@+id/profileName"
                 style="@style/Text.Title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="14dp"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="Seu perfil" />
@@ -403,163 +391,6 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:orientation="vertical" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Dados pessoais -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/personalCard"
-                style="@style/Set.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="18dp">
-
-                    <TextView
-                        style="@style/Text.Label"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Dados pessoais" />
-
-                    <TextView
-                        style="@style/Text.Muted"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="Usados nas estimativas de calorias e no seu perfil" />
-
-                    <TextView
-                        style="@style/Text.Label"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
-                        android:text="Nome ou apelido (opcional)" />
-
-                    <EditText
-                        android:id="@+id/nameInput"
-                        style="@style/Set.Input"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:hint="Como quer ser chamado?"
-                        android:inputType="textCapWords" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
-                        android:baselineAligned="false"
-                        android:orientation="horizontal">
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                style="@style/Text.Label"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Idade (anos)" />
-
-                            <EditText
-                                android:id="@+id/ageInput"
-                                style="@style/Set.Input"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
-                                android:gravity="center"
-                                android:hint="Ex.: 28"
-                                android:inputType="number"
-                                android:maxLength="3" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="10dp"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                style="@style/Text.Label"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Altura (cm)" />
-
-                            <EditText
-                                android:id="@+id/heightInput"
-                                style="@style/Set.Input"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
-                                android:gravity="center"
-                                android:hint="Ex.: 178"
-                                android:inputType="numberDecimal"
-                                android:maxLength="5" />
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <TextView
-                        style="@style/Text.Label"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
-                        android:text="Sexo" />
-
-                    <HorizontalScrollView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:scrollbars="none">
-
-                        <LinearLayout
-                            android:id="@+id/sexChips"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:paddingEnd="8dp" />
-                    </HorizontalScrollView>
-
-                    <TextView
-                        style="@style/Text.Label"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
-                        android:text="Peso corporal (kg)" />
-
-                    <EditText
-                        android:id="@+id/weightInput"
-                        style="@style/Set.Input"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:gravity="center"
-                        android:hint="Ex.: 78,5"
-                        android:imeOptions="actionDone"
-                        android:inputType="numberDecimal"
-                        android:maxLength="6" />
-
-                    <TextView
-                        android:id="@+id/weightUpdatedLabel"
-                        style="@style/Text.Muted"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/saveButton"
-                        style="@style/Set.Button"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:text="Salvar dados" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

@@ -17,23 +17,9 @@
         android:paddingBottom="28dp">
 
         <TextView
-            style="@style/Text.Label"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Rotina" />
-
-        <TextView
-            style="@style/Text.Title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:text="Treinos" />
-
-        <TextView
             style="@style/Text.Dim"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
             android:text="Minha rotina semanal" />
 
         <HorizontalScrollView

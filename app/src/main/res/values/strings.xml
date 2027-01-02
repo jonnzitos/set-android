@@ -2,8 +2,6 @@
 <resources>
     <string name="app_name">Set</string>
     <string name="tab_home">Início</string>
-    <string name="tab_workouts">Treinos</string>
-    <string name="tab_cardio">Cardio</string>
-    <string name="tab_progress">Evolução</string>
+    <string name="tab_training">Treinos</string>
     <string name="tab_profile">Perfil</string>
 </resources>

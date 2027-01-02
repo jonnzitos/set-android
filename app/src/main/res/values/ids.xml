@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- IDs das abas antigas, mantidos para migrar o estado salvo de versões anteriores. -->
+    <item name="tab_workouts" type="id" />
+    <item name="tab_cardio" type="id" />
+    <item name="tab_progress" type="id" />
+</resources>

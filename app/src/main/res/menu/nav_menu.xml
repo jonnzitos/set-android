@@ -5,17 +5,9 @@
         android:icon="@drawable/ic_home"
         android:title="@string/tab_home" />
     <item
-        android:id="@+id/tab_workouts"
+        android:id="@+id/tab_training"
         android:icon="@drawable/ic_fitness"
-        android:title="@string/tab_workouts" />
-    <item
-        android:id="@+id/tab_cardio"
-        android:icon="@drawable/ic_cardio"
-        android:title="@string/tab_cardio" />
-    <item
-        android:id="@+id/tab_progress"
-        android:icon="@drawable/ic_chart"
-        android:title="@string/tab_progress" />
+        android:title="@string/tab_training" />
     <item
         android:id="@+id/tab_profile"
         android:icon="@drawable/ic_person"

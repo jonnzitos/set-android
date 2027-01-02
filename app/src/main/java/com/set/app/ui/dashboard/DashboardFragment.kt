@@ -20,6 +20,7 @@ import com.set.app.domain.Week
 import com.set.app.ui.BaseFragment
 import com.set.app.ui.cardio.CardioFormFragment
 import com.set.app.ui.history.SessionDetailFragment
+import com.set.app.ui.progress.ProgressFragment
 import com.set.app.ui.session.SessionFragment
 import com.set.app.ui.showIf
 import com.set.app.ui.workouts.WorkoutDetailFragment
@@ -69,7 +70,7 @@ class DashboardFragment : BaseFragment() {
             if (workout != null) {
                 host.push(SessionFragment.newInstance(workout.id))
             } else {
-                host.selectTab(R.id.tab_workouts)
+                host.selectTab(R.id.tab_training)
             }
         }
 
@@ -82,7 +83,11 @@ class DashboardFragment : BaseFragment() {
         }
 
         binding.quickWorkout.setOnClickListener {
-            host.selectTab(R.id.tab_workouts)
+            host.selectTab(R.id.tab_training)
+        }
+
+        binding.progressLink.setOnClickListener {
+            host.push(ProgressFragment())
         }
 
         binding.activeResume.setOnClickListener {

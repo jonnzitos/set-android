@@ -4,18 +4,17 @@ import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.EditText
 import android.widget.ImageView
 import android.widget.PopupMenu
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.set.app.ActiveSessionService
 import com.set.app.R
 import com.set.app.data.CardioEntry
@@ -24,6 +23,7 @@ import com.set.app.data.Profile
 import com.set.app.data.Session
 import com.set.app.data.SetRepository
 import com.set.app.data.WeightEntry
+import com.set.app.databinding.DialogPersonalDataBinding
 import com.set.app.databinding.FragmentProfileBinding
 import com.set.app.databinding.ItemRecordBinding
 import com.set.app.databinding.ItemWeightBinding
@@ -52,13 +52,8 @@ class ProfileFragment : BaseFragment() {
     private val binding get() = _binding!!
 
     private val sexOptions = listOf("Masculino", "Feminino", "Outro", "Não informar")
-    private var selectedSex: String? = null
     private var loadedProfile = Profile()
 
-    /** Campos alterados pelo usuário e ainda não salvos; não são sobrescritos pela carga do banco. */
-    private val dirtyFields = mutableSetOf<Int>()
-    private var sexDirty = false
-    private var settingText = false
     private var settingCaloriesSwitch = false
     private var caloriesTouched = false
 
@@ -109,10 +104,9 @@ class ProfileFragment : BaseFragment() {
             selectedPeriod = WeightPeriod.entries.getOrElse(it.getInt(KEY_PERIOD, selectedPeriod.ordinal)) { selectedPeriod }
             showAllWeights = it.getBoolean(KEY_SHOW_ALL, false)
         }
-        b.saveButton.setOnClickListener { saveProfile() }
         b.addWeight.setOnClickListener { addWeight() }
         b.clearData.setOnClickListener { confirmClear() }
-        b.editButton.setOnClickListener { scrollToPersonalData() }
+        b.editButton.setOnClickListener { showPersonalDataDialog() }
         b.avatarContainer.setOnClickListener { showImageMenu(avatar = true) }
         b.bannerButton.setOnClickListener { showImageMenu(avatar = false) }
         b.weightMore.setOnClickListener {
@@ -126,17 +120,6 @@ class ProfileFragment : BaseFragment() {
         b.streakLabel.compoundDrawableTintList = ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.text))
         b.streakLabel.compoundDrawablePadding = dp(6)
 
-        trackDirty(b.nameInput)
-        trackDirty(b.ageInput)
-        trackDirty(b.heightInput)
-        trackDirty(b.weightInput)
-
-        b.sexChips.bindChips(sexOptions, selectedSex ?: "Não informar") { label ->
-            selectedSex = if (label == "Não informar") null else label
-            sexDirty = true
-            updateChipsSelection(b.sexChips, label)
-        }
-        updateChipsSelection(b.sexChips, selectedSex ?: "Não informar")
         setupPeriodChips()
 
         b.strengthCaloriesSwitch.setOnCheckedChangeListener { _, checked ->
@@ -186,43 +169,10 @@ class ProfileFragment : BaseFragment() {
         }) { data -> render(data) }
     }
 
-    /** Marca o campo como editado pelo usuário (mudanças programáticas são ignoradas). */
-    private fun trackDirty(input: EditText) {
-        input.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
-            override fun afterTextChanged(s: Editable?) {
-                if (!settingText) dirtyFields.add(input.id)
-            }
-        })
-    }
-
-    /** Preenche o campo apenas se o usuário ainda não o editou. */
-    private fun EditText.setIfClean(value: String) {
-        if (id in dirtyFields) return
-        if (text?.toString() == value) return
-        settingText = true
-        try {
-            setText(value)
-        } finally {
-            settingText = false
-        }
-    }
-
     private fun render(data: ProfileData) {
         val b = _binding ?: return
         val profile = data.profile
         loadedProfile = profile
-        if (!sexDirty) selectedSex = profile.sex
-
-        b.nameInput.setIfClean(profile.name.orEmpty())
-        b.ageInput.setIfClean(profile.age?.toString().orEmpty())
-        b.heightInput.setIfClean(profile.heightCm?.let { Fmt.weight(it) }.orEmpty())
-        b.weightInput.setIfClean(profile.weightKg?.let { Fmt.weight(it) }.orEmpty())
-        b.weightUpdatedLabel.text = profile.weightUpdatedAt
-            ?.let { "Última atualização do peso: ${Fmt.date(it)}" }
-            ?: "Peso ainda não registrado"
-        updateChipsSelection(b.sexChips, selectedSex ?: "Não informar")
         if (!caloriesTouched) setCaloriesSwitch(profile.includeStrengthCalories)
 
         if (data.avatarChanged) {
@@ -301,15 +251,16 @@ class ProfileFragment : BaseFragment() {
         val bitmap = loadedAvatar
         if (bitmap != null) {
             b.avatarImage.setImageBitmap(bitmap)
-            // Pequena margem para o anel de vidro do fundo continuar visível ao redor da foto.
-            val ring = dp(3)
-            b.avatarImage.setPadding(ring, ring, ring, ring)
+            // Círculo de 168dp: margem de 27dp (~16% do diâmetro) deixa a imagem inteira
+            // inscrita no círculo (quadrado central de 114dp, cuja diagonal cabe no círculo).
+            val inset = dp(27)
+            b.avatarImage.setPadding(inset, inset, inset, inset)
             b.avatarImage.imageTintList = null
-            b.avatarImage.scaleType = ImageView.ScaleType.CENTER_CROP
+            b.avatarImage.scaleType = ImageView.ScaleType.FIT_CENTER
         } else {
             b.avatarImage.setImageResource(R.drawable.ic_person)
             b.avatarImage.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.textDim))
-            val pad = dp(26)
+            val pad = dp(52)
             b.avatarImage.setPadding(pad, pad, pad, pad)
             b.avatarImage.scaleType = ImageView.ScaleType.CENTER_INSIDE
         }
@@ -506,77 +457,99 @@ class ProfileFragment : BaseFragment() {
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
-    private fun scrollToPersonalData() {
-        val b = _binding ?: return
-        val content = b.personalCard.parent as? View ?: return
-        val target = (content.top + b.personalCard.top - dp(12)).coerceAtLeast(0)
-        b.profileScroll.post { b.profileScroll.smoothScrollTo(0, target) }
-    }
-
     // ------------------------------------------------------------- dados pessoais
 
-    private fun saveProfile() {
-        val b = _binding ?: return
+    private fun showPersonalDataDialog() {
+        val b = DialogPersonalDataBinding.inflate(layoutInflater)
         val previous = loadedProfile
+        var selectedSex = previous.sex
 
-        val ageText = b.ageInput.textValue()
-        val age = if (ageText.isBlank()) null else b.ageInput.intOrNull()
-        if (ageText.isNotBlank() && (age == null || age !in 10..120)) {
-            toast("Idade inválida")
-            return
+        b.nameInput.setText(previous.name.orEmpty())
+        b.ageInput.setText(previous.age?.toString().orEmpty())
+        b.heightInput.setText(previous.heightCm?.let { Fmt.weight(it) }.orEmpty())
+        b.weightInput.setText(previous.weightKg?.let { Fmt.weight(it) }.orEmpty())
+        b.weightUpdatedLabel.text = previous.weightUpdatedAt
+            ?.let { "Última atualização do peso: ${Fmt.date(it)}" }
+            ?: "Peso ainda não registrado"
+
+        b.sexChips.bindChips(sexOptions, selectedSex ?: "Não informar") { label ->
+            selectedSex = if (label == "Não informar") null else label
+            updateChipsSelection(b.sexChips, label)
         }
+        updateChipsSelection(b.sexChips, selectedSex ?: "Não informar")
 
-        val heightText = b.heightInput.textValue()
-        val height = if (heightText.isBlank()) null else b.heightInput.doubleOrNull()
-        if (heightText.isNotBlank() && (height == null || height !in 80.0..250.0)) {
-            toast("Altura inválida (use centímetros)")
-            return
-        }
+        val dialog = MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Dados pessoais")
+            .setView(b.root)
+            .setPositiveButton("Salvar", null)
+            .setNegativeButton("Cancelar", null)
+            .create()
 
-        val weightText = b.weightInput.textValue()
-        val weight = if (weightText.isBlank()) null else b.weightInput.doubleOrNull()
-        if (weightText.isNotBlank() && (weight == null || weight !in 20.0..400.0)) {
-            toast("Peso inválido (use kg)")
-            return
-        }
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                b.ageInput.error = null
+                b.heightInput.error = null
+                b.weightInput.error = null
 
-        b.root.hideKeyboard()
-        val now = System.currentTimeMillis()
-        val weightChanged = weight != null && (previous.weightKg == null || abs(previous.weightKg - weight) > 0.001)
-        val updatedAt = when {
-            weightChanged -> now
-            weight != null -> previous.weightUpdatedAt ?: now
-            else -> previous.weightUpdatedAt
-        }
+                val ageText = b.ageInput.textValue()
+                val age = if (ageText.isBlank()) null else b.ageInput.intOrNull()
+                if (ageText.isNotBlank() && (age == null || age !in 10..120)) {
+                    b.ageInput.error = "Idade inválida (10 a 120)"
+                    b.ageInput.requestFocus()
+                    return@setOnClickListener
+                }
 
-        val updated = Profile(
-            name = b.nameInput.textValue().takeIf { it.isNotBlank() },
-            age = age,
-            sex = selectedSex,
-            heightCm = height,
-            weightKg = weight ?: previous.weightKg,
-            weightUpdatedAt = updatedAt,
-            includeStrengthCalories = b.strengthCaloriesSwitch.isChecked,
-            avatarPath = previous.avatarPath,
-            bannerPath = previous.bannerPath
-        )
+                val heightText = b.heightInput.textValue()
+                val height = if (heightText.isBlank()) null else b.heightInput.doubleOrNull()
+                if (heightText.isNotBlank() && (height == null || height !in 80.0..250.0)) {
+                    b.heightInput.error = "Altura inválida (80 a 250 cm)"
+                    b.heightInput.requestFocus()
+                    return@setOnClickListener
+                }
 
-        bg({
-            repo.saveProfile(updated)
-            if (weightChanged) {
-                upsertTodayWeight(weight, now)
+                val weightText = b.weightInput.textValue()
+                val weight = if (weightText.isBlank()) null else b.weightInput.doubleOrNull()
+                if (weightText.isNotBlank() && (weight == null || weight !in 20.0..400.0)) {
+                    b.weightInput.error = "Peso inválido (20 a 400 kg)"
+                    b.weightInput.requestFocus()
+                    return@setOnClickListener
+                }
+
+                val now = System.currentTimeMillis()
+                val weightChanged = weight != null &&
+                    (previous.weightKg == null || abs(previous.weightKg - weight) > 0.001)
+                val updatedAt = when {
+                    weightChanged -> now
+                    weight != null -> previous.weightUpdatedAt ?: now
+                    else -> previous.weightUpdatedAt
+                }
+                val updated = Profile(
+                    name = b.nameInput.textValue().takeIf { it.isNotBlank() },
+                    age = age,
+                    sex = selectedSex,
+                    heightCm = height,
+                    weightKg = weight ?: previous.weightKg,
+                    weightUpdatedAt = updatedAt,
+                    includeStrengthCalories = _binding?.strengthCaloriesSwitch?.isChecked
+                        ?: previous.includeStrengthCalories,
+                    avatarPath = previous.avatarPath,
+                    bannerPath = previous.bannerPath
+                )
+
+                b.root.hideKeyboard()
+                dialog.dismiss()
+                bg({
+                    repo.saveProfile(updated)
+                    if (weightChanged && weight != null) {
+                        upsertTodayWeight(weight, now)
+                    }
+                }) {
+                    toast("Dados salvos")
+                    load()
+                }
             }
-        }) {
-            toast("Dados salvos")
-            clearDirty()
-            load()
         }
-    }
-
-    private fun clearDirty() {
-        dirtyFields.clear()
-        sexDirty = false
-        caloriesTouched = false
+        dialog.show()
     }
 
     /** Mantém um único registro de peso por dia. */
@@ -658,7 +631,7 @@ class ProfileFragment : BaseFragment() {
             bg({ repo.clearAll() }) {
                 ActiveSessionService.stop(requireContext())
                 toast("Todos os dados foram apagados")
-                clearDirty()
+                caloriesTouched = false
                 loadedProfile = Profile()
                 showAllWeights = false
                 load()

@@ -192,6 +192,20 @@
         <item name="android:includeFontPadding">false</item>
     </style>
 
+    <!-- Segmento do seletor Treinos | Cardio. -->
+    <style name="Set.Segment">
+        <item name="android:background">@drawable/bg_segment_item</item>
+        <item name="android:textColor">@color/segment_text</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingTop">11dp</item>
+        <item name="android:paddingBottom">11dp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
     <!-- Avatar circular (ShapeableImageView). -->
     <style name="CircleImage">
         <item name="cornerFamily">rounded</item>
