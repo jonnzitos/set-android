@@ -104,8 +104,6 @@ class ProfileFragment : BaseFragment() {
             renderWeights()
         }
 
-        b.aboutVersion.text = "Set ${appVersionName()} · funciona 100% offline, sem conta e sem servidores. " +
-            "Todos os dados ficam somente neste aparelho."
         b.streakLabel.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_fitness, 0, 0, 0)
         b.streakLabel.compoundDrawableTintList = ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.text))
         b.streakLabel.compoundDrawablePadding = dp(6)
@@ -123,12 +121,6 @@ class ProfileFragment : BaseFragment() {
         super.onResume()
         if (_binding != null) load()
     }
-
-    private fun appVersionName(): String = runCatching {
-        val context = requireContext()
-        @Suppress("DEPRECATION")
-        context.packageManager.getPackageInfo(context.packageName, 0).versionName
-    }.getOrNull().orEmpty()
 
     private fun load() {
         val context = requireContext().applicationContext

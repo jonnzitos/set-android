@@ -41,7 +41,15 @@ class SettingsFragment : BaseFragment() {
         binding.strengthCaloriesSwitch.setOnCheckedChangeListener { _, checked ->
             if (!settingCaloriesSwitch) updateIncludeStrengthCalories(checked)
         }
+        binding.aboutVersion.text = "Set ${appVersionName()} · funciona 100% offline, sem conta e sem servidores. " +
+            "Todos os dados ficam somente neste aparelho."
     }
+
+    private fun appVersionName(): String = runCatching {
+        val context = requireContext()
+        @Suppress("DEPRECATION")
+        context.packageManager.getPackageInfo(context.packageName, 0).versionName
+    }.getOrNull().orEmpty()
 
     override fun onResume() {
         super.onResume()
